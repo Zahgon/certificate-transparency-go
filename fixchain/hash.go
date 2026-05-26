@@ -16,7 +16,6 @@ package fixchain
 
 import (
 	"crypto/sha256"
-	"sort"
 
 	"github.com/google/certificate-transparency-go/x509"
 )
@@ -25,19 +24,9 @@ const hashSize = sha256.Size
 
 var newHash = sha256.New
 
-func hash(c *x509.Certificate) (hash [hashSize]byte) {
-	copy(hash[:], newHash().Sum(c.Raw))
-	return
-}
+func hash(c *x509.Certificate) (hash [hashSize]byte) { _ = "STUB: not implemented"; return nil }
 
-func hashChain(ch []*x509.Certificate) (hash [hashSize]byte) {
-	h := newHash()
-	for _, c := range ch {
-		h.Write(newHash().Sum(c.Raw))
-	}
-	copy(hash[:], h.Sum(nil))
-	return
-}
+func hashChain(ch []*x509.Certificate) (hash [hashSize]byte) { _ = "STUB: not implemented"; return nil }
 
 // hashBag hashes all of the certs in the chain, irrespective of their order.
 // Chains containing the same certs in the same order with no duplicates will
@@ -49,12 +38,7 @@ func hashChain(ch []*x509.Certificate) (hash [hashSize]byte) {
 // certs are duplicated, but the specific certs that are duplicated differ
 // and/or the number of times they are duplicated differ, these chains will
 // result in different hashes.
-func hashBag(chain []*x509.Certificate) [hashSize]byte {
-	b := bag{certs: make([]*x509.Certificate, len(chain))}
-	copy(b.certs, chain)
-	sort.Sort(b)
-	return hashChain(b.certs)
-}
+func hashBag(chain []*x509.Certificate) [hashSize]byte { _ = "STUB: not implemented"; return nil }
 
 // bag is a collection of certificates that can contain duplicates.
 // Applying sort will order them by their raw representation.
@@ -63,29 +47,14 @@ type bag struct {
 }
 
 // Len implements sort.Sort(data Interface) for bag.
-func (b bag) Len() int { return len(b.certs) }
+func (b bag) Len() int {
+	_ = "STUB: not implemented"
 
-// Less implements sort.Sort(data Interface) for bag.
-func (b bag) Less(i, j int) bool {
-	ci := b.certs[i].Raw
-	cj := b.certs[j].Raw
-	if len(ci) != len(cj) {
-		return len(ci) < len(cj)
-	}
-	for n := range ci {
-		if ci[n] < cj[n] {
-			return true
-		}
-		if ci[n] > cj[n] {
-			return false
-		}
-	}
-	return false
+	// Less implements sort.Sort(data Interface) for bag.
+	return 0
 }
+
+func (b bag) Less(i, j int) bool { _ = "STUB: not implemented"; return false }
 
 // Swap implements sort.Sort(data Interface) for bag.
-func (b bag) Swap(i, j int) {
-	t := b.certs[i]
-	b.certs[i] = b.certs[j]
-	b.certs[j] = t
-}
+func (b bag) Swap(i, j int) { _ = "STUB: not implemented"; return }

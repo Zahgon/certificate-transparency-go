@@ -16,33 +16,14 @@ package client
 
 import (
 	"context"
-	"errors"
-	"strconv"
 
 	ct "github.com/google/certificate-transparency-go"
-	"github.com/google/certificate-transparency-go/x509"
 )
 
 // GetRawEntries exposes the /ct/v1/get-entries result with only the JSON parsing done.
 func (c *LogClient) GetRawEntries(ctx context.Context, start, end int64) (*ct.GetEntriesResponse, error) {
-	if end < 0 {
-		return nil, errors.New("end should be >= 0")
-	}
-	if end < start {
-		return nil, errors.New("start should be <= end")
-	}
-
-	params := map[string]string{
-		"start": strconv.FormatInt(start, 10),
-		"end":   strconv.FormatInt(end, 10),
-	}
-
-	var resp ct.GetEntriesResponse
-	if _, _, err := c.GetAndParse(ctx, ct.GetEntriesPath, params, &resp); err != nil {
-		return nil, err
-	}
-
-	return &resp, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // GetEntries attempts to retrieve the entries in the sequence [start, end] from the CT log server
@@ -51,18 +32,6 @@ func (c *LogClient) GetRawEntries(ctx context.Context, start, end int64) (*ct.Ge
 // retrieval operation; for more robust retrieval of parsed certificates, use GetRawEntries() and invoke
 // ct.LogEntryFromLeaf() on each individual entry.
 func (c *LogClient) GetEntries(ctx context.Context, start, end int64) ([]ct.LogEntry, error) {
-	resp, err := c.GetRawEntries(ctx, start, end)
-	if err != nil {
-		return nil, err
-	}
-	entries := make([]ct.LogEntry, len(resp.Entries))
-	for i, entry := range resp.Entries {
-		index := start + int64(i)
-		logEntry, err := ct.LogEntryFromLeaf(index, &entry)
-		if x509.IsFatal(err) {
-			return nil, err
-		}
-		entries[i] = *logEntry
-	}
-	return entries, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }

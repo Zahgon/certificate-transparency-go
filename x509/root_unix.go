@@ -7,10 +7,6 @@
 
 package x509
 
-import (
-	"os"
-)
-
 // Possible directories with certificate files; stop after successfully
 // reading at least one file from a directory.
 var certDirectories = []string{
@@ -33,57 +29,8 @@ const (
 )
 
 func (c *Certificate) systemVerify(opts *VerifyOptions) (chains [][]*Certificate, err error) {
+	_ = "STUB: not implemented"
 	return nil, nil
 }
 
-func loadSystemRoots() (*CertPool, error) {
-	roots := NewCertPool()
-
-	files := certFiles
-	if f := os.Getenv(certFileEnv); f != "" {
-		files = []string{f}
-	}
-
-	var firstErr error
-	for _, file := range files {
-		data, err := os.ReadFile(file)
-		if err == nil {
-			roots.AppendCertsFromPEM(data)
-			break
-		}
-		if firstErr == nil && !os.IsNotExist(err) {
-			firstErr = err
-		}
-	}
-
-	dirs := certDirectories
-	if d := os.Getenv(certDirEnv); d != "" {
-		dirs = []string{d}
-	}
-
-	for _, directory := range dirs {
-		fis, err := os.ReadDir(directory)
-		if err != nil {
-			if firstErr == nil && !os.IsNotExist(err) {
-				firstErr = err
-			}
-			continue
-		}
-		rootsAdded := false
-		for _, fi := range fis {
-			data, err := os.ReadFile(directory + "/" + fi.Name())
-			if err == nil && roots.AppendCertsFromPEM(data) {
-				rootsAdded = true
-			}
-		}
-		if rootsAdded {
-			return roots, nil
-		}
-	}
-
-	if len(roots.certs) > 0 || firstErr == nil {
-		return roots, nil
-	}
-
-	return nil, firstErr
-}
+func loadSystemRoots() (*CertPool, error) { _ = "STUB: not implemented"; return nil, nil }

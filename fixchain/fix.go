@@ -16,7 +16,6 @@
 package fixchain
 
 import (
-	"encoding/pem"
 	"net/http"
 
 	"github.com/google/certificate-transparency-go/x509"
@@ -28,13 +27,8 @@ import (
 // presence of FixErrors does not mean the fix was unsuccessful.  Callers should
 // check for returned chains to determine success.
 func Fix(cert *x509.Certificate, chain []*x509.Certificate, roots *x509.CertPool, client *http.Client) ([][]*x509.Certificate, []*FixError) {
-	fix := &toFix{
-		cert:  cert,
-		chain: newDedupedChain(chain),
-		roots: roots,
-		cache: newURLCache(client, false),
-	}
-	return fix.handleChain()
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 const maxChainLength = 20
@@ -48,43 +42,13 @@ type toFix struct {
 }
 
 func (fix *toFix) handleChain() ([][]*x509.Certificate, []*FixError) {
-	intermediates := x509.NewCertPool()
-	for _, c := range fix.chain.certs {
-		intermediates.AddCert(c)
-	}
-
-	fix.opts = &x509.VerifyOptions{
-		Intermediates:     intermediates,
-		Roots:             fix.roots,
-		DisableTimeChecks: true,
-		KeyUsages:         []x509.ExtKeyUsage{x509.ExtKeyUsageAny},
-	}
-
-	var retferrs []*FixError
-	chains, ferrs := fix.constructChain()
-	if ferrs != nil {
-		retferrs = append(retferrs, ferrs...)
-		chains, ferrs = fix.fixChain()
-		if ferrs != nil {
-			retferrs = append(retferrs, ferrs...)
-		}
-	}
-	return chains, retferrs
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (fix *toFix) constructChain() ([][]*x509.Certificate, []*FixError) {
-	chains, err := fix.cert.Verify(*fix.opts)
-	if err != nil {
-		return chains, []*FixError{
-			{
-				Type:  VerifyFailed,
-				Cert:  fix.cert,
-				Chain: fix.chain.certs,
-				Error: err,
-			},
-		}
-	}
-	return chains, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // toFix.fixChain() tries to fix the certificate chain in the toFix struct for
@@ -96,59 +60,30 @@ func (fix *toFix) constructChain() ([][]*x509.Certificate, []*FixError) {
 // to the roots in the toFix struct, and a slice of the errors encountered
 // during the fixing process.
 func (fix *toFix) fixChain() ([][]*x509.Certificate, []*FixError) {
-	var retferrs []*FixError
+	_ = "STUB: not implemented"
+	return nil,
 
-	// Ensure the leaf certificate is included as part of the certificate chain.
-	dchain := *fix.chain
-	dchain.addCertToFront(fix.cert)
-
-	explored := make([]bool, len(dchain.certs))
-	lookup := make(map[[hashSize]byte]int)
-	for i, cert := range dchain.certs {
-		lookup[hash(cert)] = i
-	}
-
-	// For each certificate in the given certificate chain...
-	for i, cert := range dchain.certs {
-		// If the chains from this certificate have already been built and
-		// added to the pool of intermediates, skip.
-		if explored[i] {
-			continue
-		}
-
-		seen := make(map[[hashSize]byte]bool)
-		// Build all the chains possible that begin from this certificate,
-		// and add each certificate found along the way to the pool of
-		// intermediates against which to verify fix.cert.  If the addition of
-		// these intermediates causes chains for fix.cert to be verified,
-		// fix.augmentIntermediates() will return those chains.
-		chains, ferrs := fix.augmentIntermediates(cert, 1, seen)
-		if ferrs != nil {
-			retferrs = append(retferrs, ferrs...)
-		}
-		// If adding certs from the chains stemming from this cert resulted in
-		// successful verification of chains for fix.cert to fix.root, return
-		// the chains.
-		if chains != nil {
-			return chains, retferrs
-		}
-
-		// Mark any seen certs that match certs in the original chain as already
-		// explored.
-		for certHash := range seen {
-			index, ok := lookup[certHash]
-			if ok {
-				explored[index] = true
-			}
-		}
-	}
-
-	return nil, append(retferrs, &FixError{
-		Type:  FixFailed,
-		Cert:  fix.cert,
-		Chain: fix.chain.certs,
-	})
+		// Ensure the leaf certificate is included as part of the certificate chain.
+		nil
 }
+
+// For each certificate in the given certificate chain...
+
+// If the chains from this certificate have already been built and
+// added to the pool of intermediates, skip.
+
+// Build all the chains possible that begin from this certificate,
+// and add each certificate found along the way to the pool of
+// intermediates against which to verify fix.cert.  If the addition of
+// these intermediates causes chains for fix.cert to be verified,
+// fix.augmentIntermediates() will return those chains.
+
+// If adding certs from the chains stemming from this cert resulted in
+// successful verification of chains for fix.cert to fix.root, return
+// the chains.
+
+// Mark any seen certs that match certs in the original chain as already
+// explored.
 
 // TODO(katjoyce): Extend fixing algorithm to build all of the chains for
 // toFix.cert and log all of the resulting intermediates.
@@ -168,87 +103,28 @@ func (fix *toFix) fixChain() ([][]*x509.Certificate, []*FixError) {
 // explored.  seen is a slice in which all certs that are encountered during the
 // search are noted down.
 func (fix *toFix) augmentIntermediates(cert *x509.Certificate, length int, seen map[[hashSize]byte]bool) ([][]*x509.Certificate, []*FixError) {
+	_ = "STUB: not implemented"
 	// If this cert takes the chain past maxChainLength, or if this cert has
 	// already been explored, return.
-	if length > maxChainLength || seen[hash(cert)] {
-		return nil, nil
-	}
-	// Mark this cert as already explored.
-	seen[hash(cert)] = true
-
-	// Add this cert to the pool of intermediates.  If this results in successful
-	// verification of one or more chains for fix.cert, return the chains.
-	fix.opts.Intermediates.AddCert(cert)
-	chains, err := fix.cert.Verify(*fix.opts)
-	if err == nil {
-		return chains, nil
-	}
-
-	// For each url in the AIA information of cert, get the corresponding
-	// certificates and recursively build the chains from those certificates,
-	// adding every cert to the pool of intermediates, running the verifier at
-	// every cert addition, and returning verified chains of fix.cert as soon
-	// as they are found.
-	var retferrs []*FixError
-	for _, url := range cert.IssuingCertificateURL {
-		icerts, ferr := fix.getIntermediates(url)
-		if ferr != nil {
-			retferrs = append(retferrs, ferr)
-		}
-
-		for _, icert := range icerts {
-			chains, ferrs := fix.augmentIntermediates(icert, length+1, seen)
-			if ferrs != nil {
-				retferrs = append(retferrs, ferrs...)
-			}
-			if chains != nil {
-				return chains, retferrs
-			}
-		}
-	}
-	return nil, retferrs
+	return nil, nil
 }
+
+// Mark this cert as already explored.
+
+// Add this cert to the pool of intermediates.  If this results in successful
+// verification of one or more chains for fix.cert, return the chains.
+
+// For each url in the AIA information of cert, get the corresponding
+// certificates and recursively build the chains from those certificates,
+// adding every cert to the pool of intermediates, running the verifier at
+// every cert addition, and returning verified chains of fix.cert as soon
+// as they are found.
 
 // Get the certs that correspond to the given url.
 func (fix *toFix) getIntermediates(url string) ([]*x509.Certificate, *FixError) {
-	var icerts []*x509.Certificate
+	_ = "STUB: not implemented"
+	return nil, nil
+
 	// PKCS#7 additions as (at time of writing) there is no standard Go PKCS#7
 	// implementation
-	r := urlReplacement(url)
-	if r != nil {
-		return r, nil
-	}
-
-	body, err := fix.cache.getURL(url)
-	if err != nil {
-		return nil, &FixError{
-			Type:  CannotFetchURL,
-			Cert:  fix.cert,
-			Chain: fix.chain.certs,
-			URL:   url,
-			Error: err,
-		}
-	}
-
-	icert, err := x509.ParseCertificate(body)
-	if x509.IsFatal(err) {
-		s, _ := pem.Decode(body)
-		if s != nil {
-			icert, err = x509.ParseCertificate(s.Bytes)
-		}
-	}
-
-	if x509.IsFatal(err) {
-		return nil, &FixError{
-			Type:  ParseFailure,
-			Cert:  fix.cert,
-			Chain: fix.chain.certs,
-			URL:   url,
-			Bad:   body,
-			Error: err,
-		}
-	}
-
-	icerts = append(icerts, icert)
-	return icerts, nil
 }

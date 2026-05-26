@@ -21,12 +21,11 @@
 package configpb
 
 import (
+	sync "sync"
+
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
 )
 
 const (
@@ -45,42 +44,21 @@ type TemporalLogConfig struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *TemporalLogConfig) Reset() {
-	*x = TemporalLogConfig{}
-	mi := &file_client_configpb_multilog_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *TemporalLogConfig) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *TemporalLogConfig) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *TemporalLogConfig) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*TemporalLogConfig) ProtoMessage() {}
+func (*TemporalLogConfig) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *TemporalLogConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_client_configpb_multilog_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use TemporalLogConfig.ProtoReflect.Descriptor instead.
-func (*TemporalLogConfig) Descriptor() ([]byte, []int) {
-	return file_client_configpb_multilog_proto_rawDescGZIP(), []int{0}
-}
+func (*TemporalLogConfig) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *TemporalLogConfig) GetShard() []*LogShardConfig {
-	if x != nil {
-		return x.Shard
-	}
-	return nil
-}
+func (x *TemporalLogConfig) GetShard() []*LogShardConfig { _ = "STUB: not implemented"; return nil }
 
 // LogShardConfig describes the acceptable date range for a single shard of a temporal
 // log.
@@ -101,61 +79,31 @@ type LogShardConfig struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *LogShardConfig) Reset() {
-	*x = LogShardConfig{}
-	mi := &file_client_configpb_multilog_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *LogShardConfig) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *LogShardConfig) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *LogShardConfig) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*LogShardConfig) ProtoMessage() {}
+func (*LogShardConfig) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *LogShardConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_client_configpb_multilog_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use LogShardConfig.ProtoReflect.Descriptor instead.
-func (*LogShardConfig) Descriptor() ([]byte, []int) {
-	return file_client_configpb_multilog_proto_rawDescGZIP(), []int{1}
-}
+func (*LogShardConfig) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *LogShardConfig) GetUri() string {
-	if x != nil {
-		return x.Uri
-	}
-	return ""
-}
+func (x *LogShardConfig) GetUri() string { _ = "STUB: not implemented"; return "" }
 
-func (x *LogShardConfig) GetPublicKeyDer() []byte {
-	if x != nil {
-		return x.PublicKeyDer
-	}
-	return nil
-}
+func (x *LogShardConfig) GetPublicKeyDer() []byte { _ = "STUB: not implemented"; return nil }
 
 func (x *LogShardConfig) GetNotAfterStart() *timestamppb.Timestamp {
-	if x != nil {
-		return x.NotAfterStart
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
 func (x *LogShardConfig) GetNotAfterLimit() *timestamppb.Timestamp {
-	if x != nil {
-		return x.NotAfterLimit
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
@@ -178,10 +126,8 @@ var (
 )
 
 func file_client_configpb_multilog_proto_rawDescGZIP() []byte {
-	file_client_configpb_multilog_proto_rawDescOnce.Do(func() {
-		file_client_configpb_multilog_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_client_configpb_multilog_proto_rawDesc), len(file_client_configpb_multilog_proto_rawDesc)))
-	})
-	return file_client_configpb_multilog_proto_rawDescData
+	_ = "STUB: not implemented"
+	return nil
 }
 
 var file_client_configpb_multilog_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
@@ -201,26 +147,5 @@ var file_client_configpb_multilog_proto_depIdxs = []int32{
 	0, // [0:3] is the sub-list for field type_name
 }
 
-func init() { file_client_configpb_multilog_proto_init() }
-func file_client_configpb_multilog_proto_init() {
-	if File_client_configpb_multilog_proto != nil {
-		return
-	}
-	type x struct{}
-	out := protoimpl.TypeBuilder{
-		File: protoimpl.DescBuilder{
-			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_client_configpb_multilog_proto_rawDesc), len(file_client_configpb_multilog_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   2,
-			NumExtensions: 0,
-			NumServices:   0,
-		},
-		GoTypes:           file_client_configpb_multilog_proto_goTypes,
-		DependencyIndexes: file_client_configpb_multilog_proto_depIdxs,
-		MessageInfos:      file_client_configpb_multilog_proto_msgTypes,
-	}.Build()
-	File_client_configpb_multilog_proto = out.File
-	file_client_configpb_multilog_proto_goTypes = nil
-	file_client_configpb_multilog_proto_depIdxs = nil
-}
+func init()                                     { file_client_configpb_multilog_proto_init() }
+func file_client_configpb_multilog_proto_init() { _ = "STUB: not implemented"; return }

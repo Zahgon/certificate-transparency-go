@@ -1,7 +1,5 @@
 package x509
 
-import "fmt"
-
 // To preserve error IDs, only append to this list, never insert.
 const (
 	ErrInvalidID ErrorID = iota
@@ -288,15 +286,4 @@ func init() {
 }
 
 // NewError builds a new x509.Error based on the template for the given id.
-func NewError(id ErrorID, args ...interface{}) Error {
-	var err Error
-	if id >= ErrMaxID {
-		err.ID = id
-		err.Summary = fmt.Sprintf("Unknown error ID %v: args %+v", id, args)
-		err.Fatal = true
-	} else {
-		err = idToError[id]
-		err.Summary = fmt.Sprintf(err.Summary, args...)
-	}
-	return err
-}
+func NewError(id ErrorID, args ...interface{}) Error { _ = "STUB: not implemented"; return *new(Error) }

@@ -25,31 +25,20 @@ type dedupedChain struct {
 }
 
 func (d *dedupedChain) addCert(cert *x509.Certificate) {
+	_ = "STUB: not implemented"
 	// Check that the certificate isn't being added twice.
-	for _, c := range d.certs {
-		if c.Equal(cert) {
-			return
-		}
-	}
-	d.certs = append(d.certs, cert)
+	return
 }
 
 func (d *dedupedChain) addCertToFront(cert *x509.Certificate) {
+	_ = "STUB: not implemented"
 	// Check that the certificate isn't being added twice.
-	for _, c := range d.certs {
-		if c.Equal(cert) {
-			return
-		}
-	}
-	d.certs = append([]*x509.Certificate{cert}, d.certs...)
+	return
 }
 
 func newDedupedChain(chain []*x509.Certificate) *dedupedChain {
-	d := &dedupedChain{}
-	for _, cert := range chain {
-		d.addCert(cert)
-	}
-	return d
+	_ = "STUB: not implemented"
+	return nil
 }
 
 type lockedMap struct {
@@ -57,18 +46,8 @@ type lockedMap struct {
 	sync.RWMutex
 }
 
-func newLockedMap() *lockedMap {
-	return &lockedMap{m: make(map[[hashSize]byte]bool)}
-}
+func newLockedMap() *lockedMap { _ = "STUB: not implemented"; return nil }
 
-func (m *lockedMap) get(hash [hashSize]byte) bool {
-	m.RLock()
-	defer m.RUnlock()
-	return m.m[hash]
-}
+func (m *lockedMap) get(hash [hashSize]byte) bool { _ = "STUB: not implemented"; return false }
 
-func (m *lockedMap) set(hash [hashSize]byte, b bool) {
-	m.Lock()
-	defer m.Unlock()
-	m.m[hash] = b
-}
+func (m *lockedMap) set(hash [hashSize]byte, b bool) { _ = "STUB: not implemented"; return }

@@ -16,9 +16,6 @@
 package x509ext
 
 import (
-	"errors"
-	"fmt"
-
 	"github.com/google/certificate-transparency-go/asn1"
 	"github.com/google/certificate-transparency-go/tls"
 	"github.com/google/certificate-transparency-go/x509"
@@ -50,43 +47,16 @@ type LogSTHInfo struct {
 
 // LogSTHInfoFromCert retrieves the STH information embedded in a certificate.
 func LogSTHInfoFromCert(cert *x509.Certificate) (*LogSTHInfo, error) {
-	for _, ext := range cert.Extensions {
-		if ext.Id.Equal(OIDExtensionCTSTH) {
-			var sthInfo LogSTHInfo
-			rest, err := tls.Unmarshal(ext.Value, &sthInfo)
-			if err != nil {
-				return nil, fmt.Errorf("failed to unmarshal STH: %v", err)
-			} else if len(rest) > 0 {
-				return nil, fmt.Errorf("trailing data (%d bytes) after STH", len(rest))
-			}
-			return &sthInfo, nil
-		}
-	}
-	return nil, errors.New("no STH extension found")
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // HasSTHInfo indicates whether a certificate has embedded STH information.
-func HasSTHInfo(cert *x509.Certificate) bool {
-	for _, ext := range cert.Extensions {
-		if ext.Id.Equal(OIDExtensionCTSTH) {
-			return true
-		}
-	}
-	return false
-}
+func HasSTHInfo(cert *x509.Certificate) bool { _ = "STUB: not implemented"; return false }
 
 // STHFromCert retrieves the STH embedded in a certificate; note the returned STH
 // does not have the LogID field filled in.
 func STHFromCert(cert *x509.Certificate) (*ct.SignedTreeHead, error) {
-	sthInfo, err := LogSTHInfoFromCert(cert)
-	if err != nil {
-		return nil, err
-	}
-	return &ct.SignedTreeHead{
-		Version:           ct.Version(sthInfo.Version),
-		TreeSize:          sthInfo.TreeSize,
-		Timestamp:         sthInfo.Timestamp,
-		SHA256RootHash:    sthInfo.SHA256RootHash,
-		TreeHeadSignature: sthInfo.TreeHeadSignature,
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }

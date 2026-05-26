@@ -16,10 +16,8 @@ package scanner
 
 import (
 	"context"
-	"log"
 	"math/big"
 	"regexp"
-	"time"
 
 	ct "github.com/google/certificate-transparency-go"
 	"github.com/google/certificate-transparency-go/asn1"
@@ -44,28 +42,36 @@ type MatchAll struct{}
 
 // CertificateMatches returns true if the given cert should match; in this case, always.
 func (m MatchAll) CertificateMatches(_ *x509.Certificate) bool {
-	return true
+	_ = "STUB: not implemented"
+
+	// PrecertificateMatches returns true if the given precert should match, in this case, always.
+	return false
 }
 
-// PrecertificateMatches returns true if the given precert should match, in this case, always.
 func (m MatchAll) PrecertificateMatches(_ *ct.Precertificate) bool {
-	return true
+	_ = "STUB: not implemented"
+
+	// MatchNone is a Matcher which will never match any Certificate or Precertificate.
+	return false
 }
 
-// MatchNone is a Matcher which will never match any Certificate or Precertificate.
 type MatchNone struct{}
 
 // CertificateMatches returns true if the given cert should match; in this case, never.
 func (m MatchNone) CertificateMatches(_ *x509.Certificate) bool {
+	_ = "STUB: not implemented"
+
+	// PrecertificateMatches returns true if the given cert should match; in this case, never.
 	return false
 }
 
-// PrecertificateMatches returns true if the given cert should match; in this case, never.
 func (m MatchNone) PrecertificateMatches(_ *ct.Precertificate) bool {
+	_ = "STUB: not implemented"
+
+	// MatchSerialNumber performs a match for a specific serial number.
 	return false
 }
 
-// MatchSerialNumber performs a match for a specific serial number.
 type MatchSerialNumber struct {
 	SerialNumber big.Int
 }
@@ -73,13 +79,15 @@ type MatchSerialNumber struct {
 // CertificateMatches returns true if the given cert should match; in this
 // case, only if the serial number matches.
 func (m MatchSerialNumber) CertificateMatches(c *x509.Certificate) bool {
-	return c.SerialNumber.String() == m.SerialNumber.String()
+	_ = "STUB: not implemented"
+	return false
 }
 
 // PrecertificateMatches returns true if the given cert should match; in this
 // case, only if the serial number matches.
 func (m MatchSerialNumber) PrecertificateMatches(p *ct.Precertificate) bool {
-	return p.TBSCertificate.SerialNumber.String() == m.SerialNumber.String()
+	_ = "STUB: not implemented"
+	return false
 }
 
 // MatchSubjectRegex is a Matcher which will use CertificateSubjectRegex and PrecertificateSubjectRegex
@@ -93,27 +101,13 @@ type MatchSubjectRegex struct {
 
 // CertificateMatches returns true if either CN or any SAN of c matches m.CertificateSubjectRegex.
 func (m MatchSubjectRegex) CertificateMatches(c *x509.Certificate) bool {
-	if m.CertificateSubjectRegex.FindStringIndex(c.Subject.CommonName) != nil {
-		return true
-	}
-	for _, alt := range c.DNSNames {
-		if m.CertificateSubjectRegex.FindStringIndex(alt) != nil {
-			return true
-		}
-	}
+	_ = "STUB: not implemented"
 	return false
 }
 
 // PrecertificateMatches returns true if either CN or any SAN of p matches m.PrecertificateSubjectRegex.
 func (m MatchSubjectRegex) PrecertificateMatches(p *ct.Precertificate) bool {
-	if m.PrecertificateSubjectRegex.FindStringIndex(p.TBSCertificate.Subject.CommonName) != nil {
-		return true
-	}
-	for _, alt := range p.TBSCertificate.DNSNames {
-		if m.PrecertificateSubjectRegex.FindStringIndex(alt) != nil {
-			return true
-		}
-	}
+	_ = "STUB: not implemented"
 	return false
 }
 
@@ -125,12 +119,14 @@ type MatchIssuerRegex struct {
 
 // CertificateMatches returns true if the given cert's CN matches.
 func (m MatchIssuerRegex) CertificateMatches(c *x509.Certificate) bool {
-	return m.CertificateIssuerRegex.FindStringIndex(c.Issuer.CommonName) != nil
+	_ = "STUB: not implemented"
+	return false
 }
 
 // PrecertificateMatches returns true if the given precert's CN matches.
 func (m MatchIssuerRegex) PrecertificateMatches(p *ct.Precertificate) bool {
-	return m.PrecertificateIssuerRegex.FindStringIndex(p.TBSCertificate.Issuer.CommonName) != nil
+	_ = "STUB: not implemented"
+	return false
 }
 
 // MatchSCTTimestamp is a matcher which matches leaf entries with the specified Timestamp.
@@ -141,13 +137,11 @@ type MatchSCTTimestamp struct {
 // Matches returns true if the timestamp embedded in the leaf matches the one
 // specified by this matcher.
 func (m MatchSCTTimestamp) Matches(leaf *ct.LeafEntry) bool {
-	entry, _ := ct.LogEntryFromLeaf(1, leaf)
-	if entry == nil {
-		// Can't validate if we can't parse
-		return false
-	}
-	return entry.Leaf.TimestampedEntry.Timestamp == m.Timestamp
+	_ = "STUB: not implemented"
+	return false
 }
+
+// Can't validate if we can't parse
 
 // LeafMatcher describes how to match log entries, based on the Log LeafEntry
 // (which includes the unparsed [pre-]certificate; clients should implement this
@@ -164,13 +158,7 @@ type CertParseFailMatcher struct {
 
 // Matches returns true for parse errors.
 func (m CertParseFailMatcher) Matches(leaf *ct.LeafEntry) bool {
-	_, err := ct.LogEntryFromLeaf(1, leaf)
-	if err != nil {
-		if x509.IsFatal(err) {
-			return true
-		}
-		return m.MatchNonFatalErrs
-	}
+	_ = "STUB: not implemented"
 	return false
 }
 
@@ -182,101 +170,27 @@ type CertVerifyFailMatcher struct {
 
 // PopulateRoots adds the accepted roots for the log to the pool for validation.
 func (m *CertVerifyFailMatcher) PopulateRoots(ctx context.Context, logClient *client.LogClient) {
-	if m.roots != nil {
-		return
-	}
-	m.roots = x509.NewCertPool()
-	roots, err := logClient.GetAcceptedRoots(ctx)
-	if err != nil {
-		log.Fatal(err)
-	}
-	for _, root := range roots {
-		cert, _ := x509.ParseCertificate(root.Data)
-		if cert != nil {
-			m.roots.AddCert(cert)
-		} else {
-			log.Fatal(err)
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // Matches returns true for validation errors.
 func (m CertVerifyFailMatcher) Matches(leaf *ct.LeafEntry) bool {
-	entry, _ := ct.LogEntryFromLeaf(1, leaf)
-	if entry == nil {
-		// Can't validate if we can't parse
-		return false
-	}
-	// Validate the [pre-]certificate as of just before its expiry.
-	var notBefore time.Time
-	if entry.X509Cert != nil {
-		notBefore = entry.X509Cert.NotAfter
-	} else {
-		notBefore = entry.Precert.TBSCertificate.NotAfter
-	}
-	when := notBefore.Add(-1 * time.Second)
-	opts := x509.VerifyOptions{
-		KeyUsages:     []x509.ExtKeyUsage{x509.ExtKeyUsageAny},
-		Roots:         m.roots,
-		Intermediates: x509.NewCertPool(),
-		CurrentTime:   when,
-	}
-	chain := make([]*x509.Certificate, len(entry.Chain))
-	for ii, cert := range entry.Chain {
-		intermediate, err := x509.ParseCertificate(cert.Data)
-		if intermediate == nil {
-			log.Printf("Intermediate %d fails to parse: %v", ii, err)
-			return true
-		}
-		chain[ii] = intermediate
-		opts.Intermediates.AddCert(intermediate)
-	}
-	if entry.X509Cert != nil {
-		if _, err := entry.X509Cert.Verify(opts); err != nil {
-			log.Printf("Cert fails to validate as of %v: %v", opts.CurrentTime, err)
-			return true
-		}
-		return false
-	}
-	if entry.Precert != nil {
-		precert, err := x509.ParseCertificate(entry.Precert.Submitted.Data)
-		if err != nil {
-			log.Printf("Precert fails to parse as of %v: %v", opts.CurrentTime, err)
-			return true
-		}
-		// Ignore unhandled poison extension.
-		dropUnhandledExtension(precert, x509.OIDExtensionCTPoison)
-
-		for i := 1; i < len(chain); i++ {
-			// PolicyConstraints is legal (and critical) but unparsed.
-			dropUnhandledExtension(chain[i], x509.OIDExtensionPolicyConstraints)
-		}
-
-		// Drop CT EKU from preissuer if present.
-		if len(chain) > 0 {
-			for i, eku := range chain[0].ExtKeyUsage {
-				if eku == x509.ExtKeyUsageCertificateTransparency {
-					chain[0].ExtKeyUsage = append(chain[0].ExtKeyUsage[:i], chain[0].ExtKeyUsage[i+1:]...)
-					break
-				}
-			}
-		}
-
-		if _, err := precert.Verify(opts); err != nil {
-			log.Printf("Precert fails to validate as of %v: %v", opts.CurrentTime, err)
-			return true
-		}
-		return false
-	}
-	log.Printf("Neither cert nor precert present!")
-	return true
+	_ = "STUB: not implemented"
+	return false
 }
 
+// Can't validate if we can't parse
+
+// Validate the [pre-]certificate as of just before its expiry.
+
+// Ignore unhandled poison extension.
+
+// PolicyConstraints is legal (and critical) but unparsed.
+
+// Drop CT EKU from preissuer if present.
+
 func dropUnhandledExtension(cert *x509.Certificate, oid asn1.ObjectIdentifier) {
-	for j, extOID := range cert.UnhandledCriticalExtensions {
-		if extOID.Equal(oid) {
-			cert.UnhandledCriticalExtensions = append(cert.UnhandledCriticalExtensions[:j], cert.UnhandledCriticalExtensions[j+1:]...)
-			return
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }

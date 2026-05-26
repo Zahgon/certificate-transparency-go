@@ -17,23 +17,12 @@
 package jsonclient
 
 import (
-	"bytes"
 	"context"
 	"crypto"
-	"encoding/json"
-	"errors"
-	"fmt"
-	"io"
-	"log"
-	"math/rand"
 	"net/http"
-	"net/url"
-	"strconv"
-	"strings"
 	"time"
 
 	ct "github.com/google/certificate-transparency-go"
-	"github.com/google/certificate-transparency-go/x509"
 )
 
 const maxJitter = 250 * time.Millisecond
@@ -88,29 +77,15 @@ type Options struct {
 // If both opts.PublicKey and opts.PublicKeyDER are set, PublicKeyDER is used.
 // If neither is set, nil will be returned.
 func (opts *Options) ParsePublicKey() (crypto.PublicKey, error) {
-	if len(opts.PublicKeyDER) > 0 {
-		return x509.ParsePKIXPublicKey(opts.PublicKeyDER)
-	}
-
-	if opts.PublicKey != "" {
-		pubkey, _ /* keyhash */, rest, err := ct.PublicKeyFromPEM([]byte(opts.PublicKey))
-		if err != nil {
-			return nil, err
-		}
-		if len(rest) > 0 {
-			return nil, errors.New("extra data found after PEM key decoded")
-		}
-		return pubkey, nil
-	}
-
-	return nil, nil
+	_ = "STUB: not implemented"
+	return *new(crypto.PublicKey), nil
 }
+
+/* keyhash */
 
 type basicLogger struct{}
 
-func (bl *basicLogger) Printf(msg string, args ...interface{}) {
-	log.Printf(msg, args...)
-}
+func (bl *basicLogger) Printf(msg string, args ...interface{}) { _ = "STUB: not implemented"; return }
 
 // RspError represents an error that occurred when processing a response from a server,
 // and also includes key details from the http.Response that triggered the error.
@@ -121,98 +96,34 @@ type RspError struct {
 }
 
 // Error formats the RspError instance, focusing on the error.
-func (e RspError) Error() string {
-	return e.Err.Error()
-}
+func (e RspError) Error() string { _ = "STUB: not implemented"; return "" }
 
 // New constructs a new JSONClient instance, for the given base URI, using the
 // given http.Client object (if provided) and the Options object.
 // If opts does not specify a public key, signatures will not be verified.
 func New(uri string, hc *http.Client, opts Options) (*JSONClient, error) {
-	pubkey, err := opts.ParsePublicKey()
-	if err != nil {
-		return nil, fmt.Errorf("invalid public key: %v", err)
-	}
-
-	var verifier *ct.SignatureVerifier
-	if pubkey != nil {
-		var err error
-		verifier, err = ct.NewSignatureVerifier(pubkey)
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	if hc == nil {
-		hc = new(http.Client)
-	}
-	logger := opts.Logger
-	if logger == nil {
-		logger = &basicLogger{}
-	}
-	return &JSONClient{
-		uri:           strings.TrimRight(uri, "/"),
-		httpClient:    hc,
-		Verifier:      verifier,
-		logger:        logger,
-		backoff:       &backoff{},
-		userAgent:     opts.UserAgent,
-		authorization: opts.Authorization,
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // BaseURI returns the base URI that the JSONClient makes queries to.
 func (c *JSONClient) BaseURI() string {
-	return c.uri
+	_ = "STUB: not implemented"
+
+	// GetAndParse makes a HTTP GET call to the given path, and attempts to parse
+	// the response as a JSON representation of the rsp structure.  Returns the
+	// http.Response, the body of the response, and an error (which may be of
+	// type RspError if the HTTP response was available). It returns an error
+	// if the response status code is not 200 OK.
+	return ""
 }
 
-// GetAndParse makes a HTTP GET call to the given path, and attempts to parse
-// the response as a JSON representation of the rsp structure.  Returns the
-// http.Response, the body of the response, and an error (which may be of
-// type RspError if the HTTP response was available). It returns an error
-// if the response status code is not 200 OK.
 func (c *JSONClient) GetAndParse(ctx context.Context, path string, params map[string]string, rsp interface{}) (*http.Response, []byte, error) {
-	if ctx == nil {
-		return nil, nil, errors.New("context.Context required")
-	}
-	// Build a GET request with URL-encoded parameters.
-	vals := url.Values{}
-	for k, v := range params {
-		vals.Add(k, v)
-	}
-	fullURI := fmt.Sprintf("%s%s?%s", c.uri, path, vals.Encode())
-	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, fullURI, nil)
-	if err != nil {
-		return nil, nil, err
-	}
-	if len(c.userAgent) != 0 {
-		httpReq.Header.Set("User-Agent", c.userAgent)
-	}
-	if len(c.authorization) != 0 {
-		httpReq.Header.Add("Authorization", c.authorization)
-	}
-
-	httpRsp, err := c.httpClient.Do(httpReq)
-	if err != nil {
-		return nil, nil, err
-	}
-	body, err := io.ReadAll(httpRsp.Body)
-	if err != nil {
-		return nil, nil, RspError{Err: fmt.Errorf("failed to read response body: %w", err), StatusCode: httpRsp.StatusCode, Body: body}
-	}
-	if err := httpRsp.Body.Close(); err != nil {
-		return nil, nil, RspError{Err: fmt.Errorf("failed to close response body: %w", err), StatusCode: httpRsp.StatusCode, Body: body}
-	}
-	if httpRsp.StatusCode != http.StatusOK {
-		return nil, nil, RspError{Err: fmt.Errorf("got HTTP Status %q", httpRsp.Status), StatusCode: httpRsp.StatusCode, Body: body}
-	}
-
-	if err := json.NewDecoder(bytes.NewReader(body)).Decode(rsp); err != nil {
-		return nil, nil, RspError{Err: err, StatusCode: httpRsp.StatusCode, Body: body}
-	}
-
-	return httpRsp, body, nil
+	_ = "STUB: not implemented"
+	return nil, nil, nil
 }
+
+// Build a GET request with URL-encoded parameters.
 
 // PostAndParse makes a HTTP POST call to the given path, including the request
 // parameters, and attempts to parse the response as a JSON representation of
@@ -220,65 +131,18 @@ func (c *JSONClient) GetAndParse(ctx context.Context, path string, params map[st
 // an error (which may be of type RspError if the HTTP response was available).
 // It does NOT return an error if the response status code is not 200 OK.
 func (c *JSONClient) PostAndParse(ctx context.Context, path string, req, rsp interface{}) (*http.Response, []byte, error) {
-	if ctx == nil {
-		return nil, nil, errors.New("context.Context required")
-	}
-	// Build a POST request with JSON body.
-	postBody, err := json.Marshal(req)
-	if err != nil {
-		return nil, nil, err
-	}
-	fullURI := fmt.Sprintf("%s%s", c.uri, path)
-	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, fullURI, bytes.NewReader(postBody))
-	if err != nil {
-		return nil, nil, err
-	}
-	if len(c.userAgent) != 0 {
-		httpReq.Header.Set("User-Agent", c.userAgent)
-	}
-	if len(c.authorization) != 0 {
-		httpReq.Header.Add("Authorization", c.authorization)
-	}
-	httpReq.Header.Set("Content-Type", "application/json")
-
-	httpRsp, err := c.httpClient.Do(httpReq)
-	if err != nil {
-		return nil, nil, err
-	}
-	body, err := io.ReadAll(httpRsp.Body)
-	if err != nil {
-		_ = httpRsp.Body.Close()
-		return nil, nil, err
-	}
-	if err := httpRsp.Body.Close(); err != nil {
-		return nil, nil, err
-	}
-	if httpRsp.Request.Method != http.MethodPost {
-		// https://developer.mozilla.org/en-US/docs/Web/HTTP/Redirections#permanent_redirections
-		return nil, nil, fmt.Errorf("POST request to %q was converted to %s request to %q", fullURI, httpRsp.Request.Method, httpRsp.Request.URL)
-	}
-
-	if httpRsp.StatusCode == http.StatusOK {
-		if err := json.Unmarshal(body, &rsp); err != nil {
-			return nil, nil, RspError{StatusCode: httpRsp.StatusCode, Body: body, Err: err}
-		}
-	}
-	return httpRsp, body, nil
+	_ = "STUB: not implemented"
+	return nil, nil, nil
 }
+
+// Build a POST request with JSON body.
+
+// https://developer.mozilla.org/en-US/docs/Web/HTTP/Redirections#permanent_redirections
 
 // waitForBackoff blocks until the defined backoff interval or context has expired, if the returned
 // not before time is in the past it returns immediately.
 func (c *JSONClient) waitForBackoff(ctx context.Context) error {
-	dur := time.Until(c.backoff.until().Add(time.Millisecond * time.Duration(rand.Intn(int(maxJitter.Seconds()*1000)))))
-	if dur < 0 {
-		dur = 0
-	}
-	backoffTimer := time.NewTimer(dur)
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	case <-backoffTimer.C:
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
@@ -286,51 +150,13 @@ func (c *JSONClient) waitForBackoff(ctx context.Context) error {
 // retryable errors; the caller should set a deadline on the provided context
 // to prevent infinite retries.  Return values are as for PostAndParse.
 func (c *JSONClient) PostAndParseWithRetry(ctx context.Context, path string, req, rsp interface{}) (*http.Response, []byte, error) {
-	if ctx == nil {
-		return nil, nil, errors.New("context.Context required")
-	}
-	for {
-		httpRsp, body, err := c.PostAndParse(ctx, path, req, rsp)
-		if err != nil {
-			// Don't retry context errors.
-			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
-				return nil, nil, err
-			}
-			wait := c.backoff.set(nil)
-			c.logger.Printf("Request to %s failed, backing-off %s: %s", c.uri, wait, err)
-		} else {
-			switch httpRsp.StatusCode {
-			case http.StatusOK:
-				return httpRsp, body, nil
-			case http.StatusRequestTimeout:
-				// Request timeout, retry immediately
-				c.logger.Printf("Request to %s timed out, retrying immediately", c.uri)
-			case http.StatusServiceUnavailable:
-				fallthrough
-			case http.StatusTooManyRequests:
-				var backoff *time.Duration
-				// Retry-After may be either a number of seconds as a int or a RFC 1123
-				// date string (RFC 7231 Section 7.1.3)
-				if retryAfter := httpRsp.Header.Get("Retry-After"); retryAfter != "" {
-					if seconds, err := strconv.Atoi(retryAfter); err == nil {
-						b := time.Duration(seconds) * time.Second
-						backoff = &b
-					} else if date, err := time.Parse(time.RFC1123, retryAfter); err == nil {
-						b := time.Until(date)
-						backoff = &b
-					}
-				}
-				wait := c.backoff.set(backoff)
-				c.logger.Printf("Request to %s failed, backing-off for %s: got HTTP status %s", c.uri, wait, httpRsp.Status)
-			default:
-				return nil, nil, RspError{
-					StatusCode: httpRsp.StatusCode,
-					Body:       body,
-					Err:        fmt.Errorf("got HTTP status %q", httpRsp.Status)}
-			}
-		}
-		if err := c.waitForBackoff(ctx); err != nil {
-			return nil, nil, err
-		}
-	}
+	_ = "STUB: not implemented"
+	return nil, nil, nil
 }
+
+// Don't retry context errors.
+
+// Request timeout, retry immediately
+
+// Retry-After may be either a number of seconds as a int or a RFC 1123
+// date string (RFC 7231 Section 7.1.3)

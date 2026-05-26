@@ -16,13 +16,8 @@ package fixchain
 
 import (
 	"context"
-	"fmt"
-	"log"
 	"sync"
-	"sync/atomic"
-	"time"
 
-	ct "github.com/google/certificate-transparency-go"
 	"github.com/google/certificate-transparency-go/client"
 	"github.com/google/certificate-transparency-go/x509"
 )
@@ -62,77 +57,40 @@ type Logger struct {
 
 // IsPosted tells the caller whether a chain for the given certificate has
 // already been successfully posted to the log by this Logger.
-func (l *Logger) IsPosted(cert *x509.Certificate) bool {
-	return l.postCertCache.get(hash(cert))
-}
+func (l *Logger) IsPosted(cert *x509.Certificate) bool { _ = "STUB: not implemented"; return false }
 
 // QueueChain adds the given chain to the queue to be posted to the log.
-func (l *Logger) QueueChain(chain []*x509.Certificate) {
-	if chain == nil {
-		return
-	}
+func (l *Logger) QueueChain(chain []*x509.Certificate) { _ = "STUB: not implemented"; return }
 
-	atomic.AddUint32(&l.queued, 1)
-	// Has a chain for the cert this chain if for already been successfully
-	//posted to the log by this Logger?
-	h := hash(chain[0]) // Chains are cert -> root
-	if l.postCertCache.get(h) {
-		atomic.AddUint32(&l.reposted, 1)
-		return // Don't post chain for a cert that has already had a chain posted.
-	}
-	// If we assume all chains for the same cert are equally
-	// likely to succeed, then we could mark the cert as posted
-	// here. However, bugs might cause a log to refuse one chain
-	// and accept another, so try each unique chain.
+// Has a chain for the cert this chain if for already been successfully
+//posted to the log by this Logger?
+// Chains are cert -> root
 
-	// Has this Logger already tried to post this chain?
-	h = hashChain(chain)
-	if l.postChainCache.get(h) {
-		atomic.AddUint32(&l.chainReposted, 1)
-		return
-	}
-	l.postChainCache.set(h, true)
+// Don't post chain for a cert that has already had a chain posted.
 
-	l.postToLog(&toPost{chain: chain})
-}
+// If we assume all chains for the same cert are equally
+// likely to succeed, then we could mark the cert as posted
+// here. However, bugs might cause a log to refuse one chain
+// and accept another, so try each unique chain.
+
+// Has this Logger already tried to post this chain?
 
 // Wait for all of the active requests to finish being processed.
 func (l *Logger) Wait() {
-	l.wg.Wait()
+	_ = "STUB: not implemented"
+
+	// RootCerts returns the root certificates that the log accepts.
+	return
 }
 
-// RootCerts returns the root certificates that the log accepts.
 func (l *Logger) RootCerts() *x509.CertPool {
-	if l.roots == nil {
-		// Retry if unable to get roots.
-		for i := 0; i < 10; i++ {
-			roots, err := l.getRoots()
-			if err == nil {
-				l.roots = roots
-				return l.roots
-			}
-			log.Println(err)
-		}
-		log.Fatalf("Can't get roots for log")
-	}
-	return l.roots
+	_ = "STUB: not implemented"
+
+	// Retry if unable to get roots.
+	return nil
 }
 
-func (l *Logger) getRoots() (*x509.CertPool, error) {
-	roots, err := l.client.GetAcceptedRoots(l.ctx)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get roots: %s", err)
-	}
-	ret := x509.NewCertPool()
-	for _, root := range roots {
-		r, err := x509.ParseCertificate(root.Data)
-		if x509.IsFatal(err) {
-			return nil, fmt.Errorf("can't parse certificate: %s %#v", err, root.Data)
-		}
-		ret.AddCert(r)
-	}
-	return ret, nil
-}
+func (l *Logger) getRoots() (*x509.CertPool, error) { _ = "STUB: not implemented"; return nil, nil }
 
 type toPost struct {
 	chain []*x509.Certificate
@@ -147,83 +105,26 @@ type toPost struct {
 // lead to a large number of these additional goroutines being created,
 // resulting in excessive memory usage.
 func (l *Logger) postToLog(p *toPost) {
-	l.wg.Add(1) // Add to the wg as we are adding a new active request to the logger queue.
-	l.toPost <- p
+	_ = "STUB: not implemented"
+	// Add to the wg as we are adding a new active request to the logger queue.
+	return
 }
 
-func (l *Logger) postChain(p *toPost) {
-	h := hash(p.chain[0])
-	if l.postCertCache.get(h) {
-		atomic.AddUint32(&l.reposted, 1)
-		return
-	}
+func (l *Logger) postChain(p *toPost) { _ = "STUB: not implemented"; return }
 
-	derChain := make([]ct.ASN1Cert, 0, len(p.chain))
-	for _, cert := range p.chain {
-		derChain = append(derChain, ct.ASN1Cert{Data: cert.Raw})
-	}
+// If the post was successful, cache.
 
-	if err := l.limiter.Wait(l.ctx); err != nil {
-		log.Println(err)
-	}
-	atomic.AddUint32(&l.posted, 1)
-	_, err := l.client.AddChain(l.ctx, derChain)
-	if err != nil {
-		l.errors <- &FixError{
-			Type:  LogPostFailed,
-			Chain: p.chain,
-			Error: fmt.Errorf("add-chain failed: %s", err),
-		}
-		return
-	}
+func (l *Logger) postServer() { _ = "STUB: not implemented"; return }
 
-	// If the post was successful, cache.
-	l.postCertCache.set(h, true)
-}
-
-func (l *Logger) postServer() {
-	for {
-		c := <-l.toPost
-		atomic.AddUint32(&l.active, 1)
-		l.postChain(c)
-		atomic.AddUint32(&l.active, ^uint32(0))
-		l.wg.Done()
-	}
-}
-
-func (l *Logger) logStats() {
-	t := time.NewTicker(time.Second)
-	go func() {
-		for range t.C {
-			log.Printf("posters: %d active, %d posted, %d queued, %d certs requeued, %d chains requeued",
-				l.active, l.posted, l.queued, l.reposted, l.chainReposted)
-		}
-	}()
-}
+func (l *Logger) logStats() { _ = "STUB: not implemented"; return }
 
 // NewLogger creates a new asynchronous logger to log chains to the
 // Certificate Transparency log at the given url.  It starts up a pool of
 // workerCount workers.  Errors are pushed to the errors channel.  client is
 // used to post the chains to the log.
 func NewLogger(ctx context.Context, workerCount int, errors chan<- *FixError, client client.AddLogClient, limiter Limiter, logStats bool) *Logger {
-	l := &Logger{
-		ctx:            ctx,
-		client:         client,
-		errors:         errors,
-		toPost:         make(chan *toPost),
-		postCertCache:  newLockedMap(),
-		postChainCache: newLockedMap(),
-		limiter:        limiter,
-	}
-	l.RootCerts()
-
-	// Start post server pool.
-	for i := 0; i < workerCount; i++ {
-		go l.postServer()
-	}
-
-	if logStats {
-		l.logStats()
-	}
-	return l
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// Start post server pool.

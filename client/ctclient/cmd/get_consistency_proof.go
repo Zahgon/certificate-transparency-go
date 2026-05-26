@@ -16,16 +16,10 @@ package cmd
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/hex"
 	"fmt"
 
 	"github.com/google/certificate-transparency-go/client"
 	"github.com/spf13/cobra"
-	"github.com/transparency-dev/merkle/proof"
-	"github.com/transparency-dev/merkle/rfc6962"
-	"k8s.io/klog/v2"
 )
 
 var (
@@ -53,62 +47,13 @@ func init() {
 }
 
 // runGetConsistencyProof runs the get-consistency-proof command.
-func runGetConsistencyProof(ctx context.Context) {
-	logClient := connect(ctx)
-	if treeSize <= 0 {
-		klog.Exit("No valid --size supplied")
-	}
-	if prevSize <= 0 {
-		klog.Exit("No valid --prev_size supplied")
-	}
-	var hash1, hash2 []byte
-	if prevHash != "" {
-		var err error
-		hash1, err = hashFromString(prevHash)
-		if err != nil {
-			klog.Exitf("Invalid --prev_hash: %v", err)
-		}
-	}
-	if treeHash != "" {
-		var err error
-		hash2, err = hashFromString(treeHash)
-		if err != nil {
-			klog.Exitf("Invalid --tree_hash: %v", err)
-		}
-	}
-	if (hash1 != nil) != (hash2 != nil) {
-		klog.Exitf("Need both --prev_hash and --tree_hash or neither")
-	}
-	getConsistencyProofBetween(ctx, logClient, prevSize, treeSize, hash1, hash2)
-}
+func runGetConsistencyProof(ctx context.Context) { _ = "STUB: not implemented"; return }
 
 func getConsistencyProofBetween(ctx context.Context, logClient client.CheckLogClient, first, second uint64, prevHash, treeHash []byte) {
-	pf, err := logClient.GetSTHConsistency(ctx, uint64(first), uint64(second))
-	if err != nil {
-		exitWithDetails(err)
-	}
-	fmt.Printf("Consistency proof from size %d to size %d:\n", first, second)
-	for _, e := range pf {
-		fmt.Printf("  %x\n", e)
-	}
-	if prevHash == nil || treeHash == nil {
-		return
-	}
-	// We have tree hashes so we can verify the proof.
-	if err := proof.VerifyConsistency(rfc6962.DefaultHasher, first, second, pf, prevHash, treeHash); err != nil {
-		klog.Exitf("Failed to VerifyConsistency(%x @size=%d, %x @size=%d): %v", prevHash, first, treeHash, second, err)
-	}
-	fmt.Printf("Verified that hash %x @%d + proof = hash %x @%d\n", prevHash, first, treeHash, second)
+	_ = "STUB: not implemented"
+	return
 }
 
-func hashFromString(input string) ([]byte, error) {
-	hash, err := hex.DecodeString(input)
-	if err == nil && len(hash) == sha256.Size {
-		return hash, nil
-	}
-	hash, err = base64.StdEncoding.DecodeString(input)
-	if err == nil && len(hash) == sha256.Size {
-		return hash, nil
-	}
-	return nil, fmt.Errorf("hash value %q failed to parse as 32-byte hex or base64", input)
-}
+// We have tree hashes so we can verify the proof.
+
+func hashFromString(input string) ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }

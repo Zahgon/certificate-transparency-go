@@ -17,9 +17,6 @@ package logid
 
 import (
 	"crypto/sha256"
-	"encoding/base64"
-	"fmt"
-	"log"
 )
 
 // LogID is a unique identifier for a CT Log derived from its public key as described by RFC6962
@@ -27,63 +24,35 @@ import (
 type LogID [sha256.Size]byte
 
 // FromBytes returns a LogID copied from the supplied byte slice.
-func FromBytes(bytes []byte) (LogID, error) {
-	var logID LogID
-	if len(bytes) != sha256.Size {
-		return logID, fmt.Errorf("FromBytes(%x): want %d bytes, got %d", bytes, sha256.Size, len(bytes))
-	}
-	copy(logID[:], bytes)
-	return logID, nil
-}
+func FromBytes(bytes []byte) (LogID, error) { _ = "STUB: not implemented"; return *new(LogID), nil }
 
 // FromB64 returns a LogID from parsing the supplied base64-encoded Log ID.
-func FromB64(logIDB64 string) (LogID, error) {
-	buf, err := base64.StdEncoding.DecodeString(logIDB64)
-	if err != nil {
-		return LogID{}, err
-	}
-	return FromBytes(buf[:])
-}
+func FromB64(logIDB64 string) (LogID, error) { _ = "STUB: not implemented"; return *new(LogID), nil }
 
 // FromB64OrDie returns a LogID from parsing supplied base64-encoded data that we assert is
 // already well-formed, so it 'cannot fail'.
-func FromB64OrDie(logIDB64 string) LogID {
-	logID, err := FromB64(logIDB64)
-	if err != nil {
-		log.Fatalf("FromB64(%q): %v", logIDB64, err)
-	}
-	return logID
-}
+func FromB64OrDie(logIDB64 string) LogID { _ = "STUB: not implemented"; return *new(LogID) }
 
 // FromPubKeyB64 takes a base64 encoded DER public key, and converts it into
 // a LogID, as defined in RFC6962 - i.e. the SHA-256 hash of the base64 decoded
 // bytes of the log's public key.
 func FromPubKeyB64(pubKeyB64 string) (LogID, error) {
-	pkBytes, err := base64.StdEncoding.DecodeString(pubKeyB64)
-	if err != nil {
-		return LogID{}, fmt.Errorf("error decoding public key %q from base64: %s", pubKeyB64, err)
-	}
-	return LogID(sha256.Sum256(pkBytes)), nil
+	_ = "STUB: not implemented"
+	return *new(LogID), nil
 }
 
 // FromPubKeyB64OrDie takes a base64 encoded DER public key, and converts it
 // into a LogID, as defined in RFC6962 - i.e. the sha256 hash of the base64
 // decoded bytes of the log's public key. This is for data that we assert is
 // already well-formed, so it 'cannot fail'.
-func FromPubKeyB64OrDie(pubKeyB64 string) LogID {
-	logID, err := FromPubKeyB64(pubKeyB64)
-	if err != nil {
-		log.Fatalf("FromPubKeyB64(%q): %v", pubKeyB64, err)
-	}
-	return logID
-}
+func FromPubKeyB64OrDie(pubKeyB64 string) LogID { _ = "STUB: not implemented"; return *new(LogID) }
 
 // Bytes returns the raw bytes of the LogID, as a slice.
 func (l LogID) Bytes() []byte {
-	return l[:]
+	_ = "STUB: not implemented"
+
+	// String base64-encodes a LogID for ease of debugging.
+	return nil
 }
 
-// String base64-encodes a LogID for ease of debugging.
-func (l LogID) String() string {
-	return fmt.Sprintf("logid:[%s]", base64.StdEncoding.EncodeToString(l.Bytes()))
-}
+func (l LogID) String() string { _ = "STUB: not implemented"; return "" }

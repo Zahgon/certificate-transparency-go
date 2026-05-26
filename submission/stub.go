@@ -16,14 +16,10 @@ package submission
 
 import (
 	"context"
-	"crypto/sha256"
-	"fmt"
 
 	ct "github.com/google/certificate-transparency-go"
 	"github.com/google/certificate-transparency-go/client"
 	"github.com/google/certificate-transparency-go/loglist3"
-	"github.com/google/certificate-transparency-go/tls"
-	"github.com/google/certificate-transparency-go/x509util"
 )
 
 type rootInfo struct {
@@ -38,72 +34,39 @@ type stubLogClient struct {
 }
 
 func (m stubLogClient) AddChain(ctx context.Context, chain []ct.ASN1Cert) (*ct.SignedCertificateTimestamp, error) {
-	if _, ok := m.rootsCerts[m.logURL]; ok {
-		return testSCT(m.logURL), nil
-	}
-	return nil, fmt.Errorf("log %q has no roots", m.logURL)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (m stubLogClient) AddPreChain(ctx context.Context, chain []ct.ASN1Cert) (*ct.SignedCertificateTimestamp, error) {
-	if _, ok := m.rootsCerts[m.logURL]; ok {
-		return testSCT(m.logURL), nil
-	}
-	return nil, fmt.Errorf("log %q has no roots", m.logURL)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (m stubLogClient) GetAcceptedRoots(ctx context.Context) ([]ct.ASN1Cert, error) {
-	roots := []ct.ASN1Cert{}
-	certInfos, ok := m.rootsCerts[m.logURL]
-	if !ok {
-		return roots, nil
-	}
-	for _, certInfo := range certInfos {
-		if len(certInfo.raw) > 0 {
-			roots = append(roots, ct.ASN1Cert{Data: certInfo.raw})
-			continue
-		}
-		roots = append(roots, ct.ASN1Cert{Data: readCertFile(certInfo.filename)})
-	}
-	return roots, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // readCertFile returns the first certificate it finds in file provided.
-func readCertFile(filename string) []byte {
-	data, err := x509util.ReadPossiblePEMFile(filename, "CERTIFICATE")
-	if err != nil {
-		return nil
-	}
-	return data[0]
-}
+func readCertFile(filename string) []byte { _ = "STUB: not implemented"; return nil }
 
 // TestSCT builds a mock SCT for given logURL.
-func testSCT(logURL string) *ct.SignedCertificateTimestamp {
-	var keyID [sha256.Size]byte
-	copy(keyID[:], logURL)
-	return &ct.SignedCertificateTimestamp{
-		SCTVersion: ct.V1,
-		LogID:      ct.LogID{KeyID: keyID},
-		Timestamp:  1234,
-		Extensions: []byte{},
-		Signature: ct.DigitallySigned{
-			Algorithm: tls.SignatureAndHashAlgorithm{
-				Hash:      tls.SHA256,
-				Signature: tls.ECDSA,
-			},
-		},
-	}
-}
+func testSCT(logURL string) *ct.SignedCertificateTimestamp { _ = "STUB: not implemented"; return nil }
 
 func newRootedStubLogClient(log *loglist3.Log, rCerts map[string][]rootInfo) (client.AddLogClient, error) {
-	return stubLogClient{logURL: log.URL, rootsCerts: rCerts}, nil
+	_ = "STUB: not implemented"
+	return *new(client.AddLogClient), nil
 }
 
 func newEmptyStubLogClient(log *loglist3.Log) (client.AddLogClient, error) {
-	return newRootedStubLogClient(log, map[string][]rootInfo{})
+	_ = "STUB: not implemented"
+	return *new(client.AddLogClient), nil
 }
 
 // NewStubLogClient is builder for log-client stubs. Used for dry-runs and
 // testing.
 func NewStubLogClient(log *loglist3.Log) (client.AddLogClient, error) {
-	return stubLogClient{logURL: log.URL, rootsCerts: map[string][]rootInfo{log.URL: {}}}, nil
+	_ = "STUB: not implemented"
+	return *new(client.AddLogClient), nil
 }

@@ -33,19 +33,16 @@ type IssuanceChainCache struct {
 }
 
 func NewIssuanceChainCache(opt CacheOption) *IssuanceChainCache {
-	cache := expirable.NewLRU[string, []byte](int(opt.Size), nil, opt.TTL)
-	return &IssuanceChainCache{
-		opt:   opt,
-		cache: cache,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (c *IssuanceChainCache) Get(_ context.Context, key []byte) ([]byte, error) {
-	chain, _ := c.cache.Get(string(key))
-	return chain, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (c *IssuanceChainCache) Set(_ context.Context, key []byte, chain []byte) error {
-	c.cache.Add(string(key), chain)
+	_ = "STUB: not implemented"
 	return nil
 }

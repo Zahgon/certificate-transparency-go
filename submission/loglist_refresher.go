@@ -15,14 +15,11 @@
 package submission
 
 import (
-	"bytes"
-	"fmt"
 	"net/http"
 	"sync"
 	"time"
 
 	"github.com/google/certificate-transparency-go/loglist3"
-	"github.com/google/certificate-transparency-go/x509util"
 )
 
 const (
@@ -57,53 +54,26 @@ type logListRefresherImpl struct {
 
 // NewCustomLogListRefresher creates and inits a LogListRefresherImpl instance.
 func NewCustomLogListRefresher(client *http.Client, llPath string) LogListRefresher {
-	return &logListRefresherImpl{
-		path:   llPath,
-		client: client,
-	}
+	_ = "STUB: not implemented"
+	return *new(LogListRefresher)
 }
 
 // NewLogListRefresher creates and inits a LogListRefresherImpl instance using
 // default http.Client
 func NewLogListRefresher(llPath string) LogListRefresher {
-	return NewCustomLogListRefresher(&http.Client{Timeout: httpClientTimeout}, llPath)
+	_ = "STUB: not implemented"
+	return *new(LogListRefresher)
 }
 
 // Refresh fetches the log list and returns its source, formed LogList and
 // timestamp if source has changed compared to previous Refresh.
 func (llr *logListRefresherImpl) Refresh() (*LogListData, error) {
-	llr.updateMu.Lock()
-	defer llr.updateMu.Unlock()
-
-	t := time.Now()
-	json, err := x509util.ReadFileOrURL(llr.path, llr.client)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read %q: %v", llr.path, err)
-	}
-
-	if bytes.Equal(json, llr.lastJSON) {
-		return nil, nil
-	}
-
-	ll, err := loglist3.NewFromJSON(json)
-	if err != nil {
-		return nil, fmt.Errorf("failed to parse %q: %v", llr.path, err)
-	}
-	llr.lastJSON = json
-	return &LogListData{JSON: json, List: ll, DownloadTime: t}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // LastJSON returns last version of Log list in JSON.
-func (llr *logListRefresherImpl) LastJSON() []byte {
-	llr.updateMu.Lock()
-	defer llr.updateMu.Unlock()
-	if llr.lastJSON == nil {
-		return []byte{}
-	}
-	return llr.lastJSON
-}
+func (llr *logListRefresherImpl) LastJSON() []byte { _ = "STUB: not implemented"; return nil }
 
 // Source exposes internal Log list path.
-func (llr *logListRefresherImpl) Source() string {
-	return llr.path
-}
+func (llr *logListRefresherImpl) Source() string { _ = "STUB: not implemented"; return "" }

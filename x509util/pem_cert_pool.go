@@ -16,10 +16,6 @@ package x509util
 
 import (
 	"crypto/sha256"
-	"encoding/pem"
-	"errors"
-	"fmt"
-	"os"
 
 	"github.com/google/certificate-transparency-go/x509"
 )
@@ -39,80 +35,41 @@ type PEMCertPool struct {
 }
 
 // NewPEMCertPool creates a new, empty, instance of PEMCertPool.
-func NewPEMCertPool() *PEMCertPool {
-	return &PEMCertPool{fingerprintToCertMap: make(map[[sha256.Size]byte]x509.Certificate), certPool: x509.NewCertPool()}
-}
+func NewPEMCertPool() *PEMCertPool { _ = "STUB: not implemented"; return nil }
 
 // AddCert adds a certificate to a pool. Uses fingerprint to weed out duplicates.
 // cert must not be nil.
-func (p *PEMCertPool) AddCert(cert *x509.Certificate) {
-	fingerprint := sha256.Sum256(cert.Raw)
-	_, ok := p.fingerprintToCertMap[fingerprint]
-
-	if !ok {
-		p.fingerprintToCertMap[fingerprint] = *cert
-		p.certPool.AddCert(cert)
-		p.rawCerts = append(p.rawCerts, cert)
-	}
-}
+func (p *PEMCertPool) AddCert(cert *x509.Certificate) { _ = "STUB: not implemented"; return }
 
 // Included indicates whether the given cert is included in the pool.
 func (p *PEMCertPool) Included(cert *x509.Certificate) bool {
-	fingerprint := sha256.Sum256(cert.Raw)
-	_, ok := p.fingerprintToCertMap[fingerprint]
-	return ok
+	_ = "STUB: not implemented"
+	return false
 }
 
 // AppendCertsFromPEM adds certs to the pool from a byte slice assumed to contain PEM encoded data.
 // Skips over non certificate blocks in the data. Returns true if all certificates in the
 // data were parsed and added to the pool successfully and at least one certificate was found.
 func (p *PEMCertPool) AppendCertsFromPEM(pemCerts []byte) (ok bool) {
-	for len(pemCerts) > 0 {
-		var block *pem.Block
-		block, pemCerts = pem.Decode(pemCerts)
-		if block == nil {
-			break
-		}
-		if block.Type != pemCertificateBlockType || len(block.Headers) != 0 {
-			continue
-		}
-
-		cert, err := x509.ParseCertificate(block.Bytes)
-		if x509.IsFatal(err) {
-			return false
-		}
-
-		p.AddCert(cert)
-		ok = true
-	}
-
-	return
+	_ = "STUB: not implemented"
+	return false
 }
 
 // AppendCertsFromPEMFile adds certs from a file that contains concatenated PEM data.
 func (p *PEMCertPool) AppendCertsFromPEMFile(pemFile string) error {
-	pemData, err := os.ReadFile(pemFile)
-	if err != nil {
-		return fmt.Errorf("failed to load PEM certs file: %v", err)
-	}
-
-	if !p.AppendCertsFromPEM(pemData) {
-		return errors.New("failed to parse PEM certs file")
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
 // Subjects returns a list of the DER-encoded subjects of all of the certificates in the pool.
-func (p *PEMCertPool) Subjects() (res [][]byte) {
-	return p.certPool.Subjects()
-}
+func (p *PEMCertPool) Subjects() (res [][]byte) { _ = "STUB: not implemented"; return nil }
 
 // CertPool returns the underlying CertPool.
 func (p *PEMCertPool) CertPool() *x509.CertPool {
-	return p.certPool
+	_ = "STUB: not implemented"
+
+	// RawCertificates returns a list of the raw bytes of certificates that are in this pool
+	return nil
 }
 
-// RawCertificates returns a list of the raw bytes of certificates that are in this pool
-func (p *PEMCertPool) RawCertificates() []*x509.Certificate {
-	return p.rawCerts
-}
+func (p *PEMCertPool) RawCertificates() []*x509.Certificate { _ = "STUB: not implemented"; return nil }

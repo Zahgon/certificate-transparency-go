@@ -16,12 +16,8 @@ package ctfe
 
 import (
 	"context"
-	"encoding/hex"
-	"time"
 
 	"github.com/google/certificate-transparency-go/x509"
-	"github.com/google/certificate-transparency-go/x509util"
-	"k8s.io/klog/v2"
 )
 
 const vLevel = 9
@@ -82,63 +78,66 @@ type DefaultRequestLog struct {
 
 // Start logs the start of request processing.
 func (dlr *DefaultRequestLog) Start(ctx context.Context) context.Context {
-	klog.V(vLevel).Info("RL: Start")
-	return ctx
+	_ = "STUB: not implemented"
+	return *new(context.Context)
 }
 
 // LogPrefix logs the prefix of the CT log that this request is for.
 func (dlr *DefaultRequestLog) LogPrefix(_ context.Context, p string) {
-	klog.V(vLevel).Infof("RL: LogPrefix: %s", p)
+	_ = "STUB: not implemented"
+	return
 }
 
 // AddDERToChain logs the raw bytes of a submitted certificate.
 func (dlr *DefaultRequestLog) AddDERToChain(_ context.Context, d []byte) {
+	_ = "STUB: not implemented"
 	// Explicit hex encoding below to satisfy CodeQL:
-	klog.V(vLevel).Infof("RL: Cert DER: %s", hex.EncodeToString(d))
+	return
 }
 
 // AddCertToChain logs some issuer / subject / timing fields from a
 // certificate that is part of a submitted chain.
 func (dlr *DefaultRequestLog) AddCertToChain(_ context.Context, cert *x509.Certificate) {
-	klog.V(vLevel).Infof("RL: Cert: Sub: %s Iss: %s notBef: %s notAft: %s",
-		x509util.NameToString(cert.Subject),
-		x509util.NameToString(cert.Issuer),
-		cert.NotBefore.Format(time.RFC1123Z),
-		cert.NotAfter.Format(time.RFC1123Z))
+	_ = "STUB: not implemented"
+	return
 }
 
 // FirstAndSecond logs request parameters.
 func (dlr *DefaultRequestLog) FirstAndSecond(_ context.Context, f, s int64) {
-	klog.V(vLevel).Infof("RL: First: %d Second: %d", f, s)
+	_ = "STUB: not implemented"
+	return
 }
 
 // StartAndEnd logs request parameters.
 func (dlr *DefaultRequestLog) StartAndEnd(_ context.Context, s, e int64) {
-	klog.V(vLevel).Infof("RL: Start: %d End: %d", s, e)
+	_ = "STUB: not implemented"
+	return
 }
 
 // LeafIndex logs request parameters.
 func (dlr *DefaultRequestLog) LeafIndex(_ context.Context, li int64) {
-	klog.V(vLevel).Infof("RL: LeafIndex: %d", li)
+	_ = "STUB: not implemented"
+	return
 }
 
 // TreeSize logs request parameters.
 func (dlr *DefaultRequestLog) TreeSize(_ context.Context, ts int64) {
-	klog.V(vLevel).Infof("RL: TreeSize: %d", ts)
+	_ = "STUB: not implemented"
+	return
 }
 
 // LeafHash logs request parameters.
 func (dlr *DefaultRequestLog) LeafHash(_ context.Context, lh []byte) {
+	_ = "STUB: not implemented"
 	// Explicit hex encoding below to satisfy CodeQL:
-	klog.V(vLevel).Infof("RL: LeafHash: %s", hex.EncodeToString(lh))
+	return
 }
 
 // IssueSCT logs an SCT that will be issued to a client.
 func (dlr *DefaultRequestLog) IssueSCT(_ context.Context, sct []byte) {
-	klog.V(vLevel).Infof("RL: Issuing SCT: %x", sct)
+	_ = "STUB: not implemented"
+	return
 }
 
 // Status logs the response HTTP status code after processing completes.
-func (dlr *DefaultRequestLog) Status(_ context.Context, s int) {
-	klog.V(vLevel).Infof("RL: Status: %d", s)
-}
+func (dlr *DefaultRequestLog) Status(_ context.Context, s int) { _ = "STUB: not implemented"; return }

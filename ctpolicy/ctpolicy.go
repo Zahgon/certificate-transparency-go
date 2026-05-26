@@ -16,7 +16,6 @@
 package ctpolicy
 
 import (
-	"fmt"
 	"sync"
 
 	"github.com/google/certificate-transparency-go/loglist3"
@@ -38,43 +37,19 @@ type LogGroupInfo struct {
 	wMu           sync.RWMutex       // guards weights
 }
 
-func (group *LogGroupInfo) setMinInclusions(i int) error {
-	if i < 0 {
-		return fmt.Errorf("cannot assign negative minimal inclusions number")
-	}
-	// Assign given number even if it's bigger than group size.
-	group.MinInclusions = i
-	if i > len(group.LogURLs) {
-		return fmt.Errorf("trying to assign %d minimal inclusion number while only %d logs are part of group %q", i, len(group.LogURLs), group.Name)
-	}
-	return nil
-}
+func (group *LogGroupInfo) setMinInclusions(i int) error { _ = "STUB: not implemented"; return nil }
+
+// Assign given number even if it's bigger than group size.
 
 func (group *LogGroupInfo) populate(ll *loglist3.LogList, included func(op *loglist3.Operator) bool) {
-	group.LogURLs = make(map[string]bool)
-	group.LogWeights = make(map[string]float32)
-	for _, op := range ll.Operators {
-		if included(op) {
-			for _, l := range op.Logs {
-				group.LogURLs[l.URL] = true
-				group.LogWeights[l.URL] = 1.0
-			}
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // satisfyMinimalInclusion returns whether number of positive weights is
 // bigger or equal to minimal inclusion number.
 func (group *LogGroupInfo) satisfyMinimalInclusion(weights map[string]float32) bool {
-	nonZeroNum := 0
-	for logURL, w := range weights {
-		if group.LogURLs[logURL] && w > 0.0 {
-			nonZeroNum++
-			if nonZeroNum >= group.MinInclusions {
-				return true
-			}
-		}
-	}
+	_ = "STUB: not implemented"
 	return false
 }
 
@@ -82,79 +57,27 @@ func (group *LogGroupInfo) satisfyMinimalInclusion(weights map[string]float32) b
 // weights and returns error when there are not enough positive weights
 // provided to reach minimal inclusion number.
 func (group *LogGroupInfo) SetLogWeights(weights map[string]float32) error {
-	for logURL, w := range weights {
-		if w < 0.0 {
-			return fmt.Errorf("trying to assign negative weight %v to Log %q", w, logURL)
-		}
-	}
-	if !group.satisfyMinimalInclusion(weights) {
-		return fmt.Errorf("trying to assign weights %v resulting in inability to reach minimal inclusion number %d", weights, group.MinInclusions)
-	}
-	group.wMu.Lock()
-	defer group.wMu.Unlock()
-	// All group weights initially reset to 0.0
-	for logURL := range group.LogURLs {
-		group.LogWeights[logURL] = 0.0
-	}
-	for logURL, w := range weights {
-		if group.LogURLs[logURL] {
-			group.LogWeights[logURL] = w
-		}
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
+
+// All group weights initially reset to 0.0
 
 // SetLogWeight tries setting the weight for a single Log of the Log-group.
 // Does not reset the weight and returns error if weight is non-positive and
 // its setting will result in inability to reach minimal inclusion number.
 func (group *LogGroupInfo) SetLogWeight(logURL string, w float32) error {
-	if !group.LogURLs[logURL] {
-		return fmt.Errorf("trying to assign weight to Log %q not belonging to the group", logURL)
-	}
-	if w < 0.0 {
-		return fmt.Errorf("trying to assign negative weight %v to Log %q", w, logURL)
-	}
-	newWeights := make(map[string]float32)
-	for l, wt := range group.LogWeights {
-		newWeights[l] = wt
-	}
-	newWeights[logURL] = w
-	if !group.satisfyMinimalInclusion(newWeights) {
-		return fmt.Errorf("assigning weight %v to Log %q will result in inability to reach minimal inclusion number %d", w, logURL, group.MinInclusions)
-	}
-	group.wMu.Lock()
-	defer group.wMu.Unlock()
-	group.LogWeights = newWeights
+	_ = "STUB: not implemented"
 	return nil
 }
 
 // GetSubmissionSession produces list of log-URLs of the Log-group.
 // Order of the list is weighted random defined by Log-weights within the group
-func (group *LogGroupInfo) GetSubmissionSession() []string {
-	if len(group.LogURLs) == 0 {
-		return make([]string, 0)
-	}
-	session := make([]string, 0)
-	// modelling weighted random with exclusion
+func (group *LogGroupInfo) GetSubmissionSession() []string { _ = "STUB: not implemented"; return nil }
 
-	unProcessedWeights := make(map[string]float32)
-	for logURL, w := range group.LogWeights {
-		unProcessedWeights[logURL] = w
-	}
+// modelling weighted random with exclusion
 
-	group.wMu.RLock()
-	defer group.wMu.RUnlock()
-	for range group.LogURLs {
-		sampleLog, err := weightedRandomSample(unProcessedWeights)
-		if err != nil {
-			// session still valid, not covering all Logs
-			return session
-		}
-		session = append(session, sampleLog)
-		delete(unProcessedWeights, sampleLog)
-	}
-	return session
-}
+// session still valid, not covering all Logs
 
 // LogPolicyData contains info on log-partition and submission requirements
 // for a single cert. Key always matches value Name field.
@@ -162,18 +85,7 @@ type LogPolicyData map[string]*LogGroupInfo
 
 // TotalLogs returns number of logs within set of Log-groups.
 // Taking possible intersection into account.
-func (groups LogPolicyData) TotalLogs() int {
-	unifiedLogs := make(map[string]bool)
-	for _, g := range groups {
-		if g.IsBase {
-			return len(g.LogURLs)
-		}
-		for l := range g.LogURLs {
-			unifiedLogs[l] = true
-		}
-	}
-	return len(unifiedLogs)
-}
+func (groups LogPolicyData) TotalLogs() int { _ = "STUB: not implemented"; return 0 }
 
 // CTPolicy interface describes requirements determined for logs in terms of
 // per-group-submit.
@@ -186,39 +98,19 @@ type CTPolicy interface {
 
 // BaseGroupFor creates and propagates all-log group.
 func BaseGroupFor(approved *loglist3.LogList, incCount int) (*LogGroupInfo, error) {
-	baseGroup := LogGroupInfo{Name: BaseName, IsBase: true}
-	baseGroup.populate(approved, func(op *loglist3.Operator) bool { return true })
-	err := baseGroup.setMinInclusions(incCount)
-	return &baseGroup, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // lifetimeInMonths calculates and returns cert lifetime expressed in months
 // flooring incomplete month.
-func lifetimeInMonths(cert *x509.Certificate) int {
-	startYear, startMonth, startDay := cert.NotBefore.Date()
-	endYear, endMonth, endDay := cert.NotAfter.Date()
-	lifetimeInMonths := (int(endYear)-int(startYear))*12 + (int(endMonth) - int(startMonth))
-	if endDay < startDay {
-		// partial month
-		lifetimeInMonths--
-	}
-	return lifetimeInMonths
-}
+func lifetimeInMonths(cert *x509.Certificate) int { _ = "STUB: not implemented"; return 0 }
+
+// partial month
 
 // GroupSet is set of Log-group names.
 type GroupSet map[string]bool
 
 // GroupByLogs reverses match-map between Logs and Groups.
 // Returns map from log-URLs to set of Group-names that contain the log.
-func GroupByLogs(lg LogPolicyData) map[string]GroupSet {
-	result := make(map[string]GroupSet)
-	for groupname, g := range lg {
-		for logURL := range g.LogURLs {
-			if _, seen := result[logURL]; !seen {
-				result[logURL] = make(GroupSet)
-			}
-			result[logURL][groupname] = true
-		}
-	}
-	return result
-}
+func GroupByLogs(lg LogPolicyData) map[string]GroupSet { _ = "STUB: not implemented"; return nil }

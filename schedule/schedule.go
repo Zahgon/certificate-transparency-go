@@ -24,19 +24,8 @@ import (
 // The first call will be made immediately.
 // Calls are made synchronously, so f will not be executed concurrently.
 func Every(ctx context.Context, period time.Duration, f func(context.Context)) {
-	if ctx.Err() != nil {
-		return
-	}
-	// Run f immediately, then periodically call it again.
-	t := time.NewTicker(period)
-	defer t.Stop()
-	f(ctx)
-	for {
-		select {
-		case <-t.C:
-			f(ctx)
-		case <-ctx.Done():
-			return
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
+
+// Run f immediately, then periodically call it again.

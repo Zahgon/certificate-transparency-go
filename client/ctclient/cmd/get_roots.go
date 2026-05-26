@@ -37,13 +37,4 @@ func init() {
 }
 
 // runGetRoots runs the get-roots command.
-func runGetRoots(ctx context.Context) {
-	logClient := connect(ctx)
-	roots, err := logClient.GetAcceptedRoots(ctx)
-	if err != nil {
-		exitWithDetails(err)
-	}
-	for _, root := range roots {
-		showRawCert(root)
-	}
-}
+func runGetRoots(ctx context.Context) { _ = "STUB: not implemented"; return }

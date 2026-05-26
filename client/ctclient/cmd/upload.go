@@ -19,11 +19,7 @@ import (
 	"fmt"
 	"time"
 
-	ct "github.com/google/certificate-transparency-go"
-	"github.com/google/certificate-transparency-go/x509"
-	"github.com/google/certificate-transparency-go/x509util"
 	"github.com/spf13/cobra"
-	"k8s.io/klog/v2"
 )
 
 var logMMD time.Duration
@@ -45,64 +41,12 @@ func init() {
 }
 
 // runUpload runs the upload command.
-func runUpload(ctx context.Context) {
-	logClient := connect(ctx)
-	if certChain == "" {
-		klog.Exitf("No certificate chain file specified with -cert_chain")
-	}
-	chain, _, _ := chainFromFile(certChain)
+func runUpload(ctx context.Context) { _ = "STUB: not implemented"; return }
 
-	// Examine the leaf to see if it looks like a pre-certificate.
-	isPrecert := false
-	leaf, err := x509.ParseCertificate(chain[0].Data)
-	if err == nil {
-		count, _ := x509util.OIDInExtensions(x509.OIDExtensionCTPoison, leaf.Extensions)
-		if count > 0 {
-			isPrecert = true
-			fmt.Print("Uploading pre-certificate to log\n")
-		}
-	}
+// Examine the leaf to see if it looks like a pre-certificate.
 
-	var sct *ct.SignedCertificateTimestamp
-	if isPrecert {
-		sct, err = logClient.AddPreChain(ctx, chain)
-	} else {
-		sct, err = logClient.AddChain(ctx, chain)
-	}
-	if err != nil {
-		exitWithDetails(err)
-	}
-	// Calculate the leaf hash.
-	var leafEntry *ct.MerkleTreeLeaf
-	if isPrecert {
-		leafEntry, err = ct.MerkleTreeLeafFromRawChain(chain, ct.PrecertLogEntryType, sct.Timestamp)
-		if err != nil {
-			klog.Exitf("Failed to build pre-certificate leaf entry: %v", err)
-		}
-	} else {
-		leafEntry = ct.CreateX509MerkleTreeLeaf(chain[0], sct.Timestamp)
-	}
-	leafEntry.TimestampedEntry.Extensions = sct.Extensions
-	leafHash, err := ct.LeafHashForLeaf(leafEntry)
-	if err != nil {
-		klog.Exitf("Failed to create hash of leaf: %v", err)
-	}
+// Calculate the leaf hash.
 
-	// Display the SCT.
-	when := ct.TimestampToTime(sct.Timestamp)
-	fmt.Printf("Uploaded chain of %d certs to %v log at %v, timestamp: %d (%v)\n", len(chain), sct.SCTVersion, logClient.BaseURI(), sct.Timestamp, when)
-	fmt.Printf("LogID: %x\n", sct.LogID.KeyID[:])
-	fmt.Printf("LeafHash: %x\n", leafHash)
-	if len(sct.Extensions) > 0 {
-		fmt.Printf("Extensions: %x\n", sct.Extensions)
-	} else {
-		fmt.Printf("Extensions: (nil)\n")
-	}
-	fmt.Printf("Signature: %v\n", signatureToString(&sct.Signature))
+// Display the SCT.
 
-	age := time.Since(when)
-	if age > logMMD {
-		// SCT's timestamp is old enough that the certificate should be included.
-		getInclusionProofForHash(ctx, logClient, leafHash[:])
-	}
-}
+// SCT's timestamp is old enough that the certificate should be included.

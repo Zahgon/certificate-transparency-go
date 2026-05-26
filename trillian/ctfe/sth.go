@@ -17,14 +17,10 @@ package ctfe
 import (
 	"context"
 	"crypto/sha256"
-	"errors"
-	"fmt"
 
 	ct "github.com/google/certificate-transparency-go"
 	"github.com/google/trillian"
 	"github.com/google/trillian/types"
-	"google.golang.org/protobuf/encoding/prototext"
-	"k8s.io/klog/v2"
 )
 
 type contextKey string
@@ -54,11 +50,14 @@ type FrozenSTHGetter struct {
 
 // GetSTH returns the frozen STH.
 func (sg *FrozenSTHGetter) GetSTH(ctx context.Context) (*ct.SignedTreeHead, error) {
-	return sg.sth, nil
+	_ = "STUB: not implemented"
+	return nil,
+
+		// LogSTHGetter is an STHGetter implementation for regular (non-mirror) logs,
+		// i.e. logs that have their own key and actively sign STHs.
+		nil
 }
 
-// LogSTHGetter is an STHGetter implementation for regular (non-mirror) logs,
-// i.e. logs that have their own key and actively sign STHs.
 type LogSTHGetter struct {
 	li    *logInfo
 	cache SignatureCache
@@ -67,28 +66,15 @@ type LogSTHGetter struct {
 // GetSTH retrieves and builds a tree head structure for the given log.
 // nolint:staticcheck
 func (sg *LogSTHGetter) GetSTH(ctx context.Context) (*ct.SignedTreeHead, error) {
-	currentRoot, err := getSignedLogRoot(ctx, sg.li.rpcClient, sg.li.logID, sg.li.LogPrefix)
-	if err != nil {
-		return nil, err
-	}
-
-	// Build the CT STH object, except the signature.
-	sth := &ct.SignedTreeHead{
-		Version:   ct.V1,
-		TreeSize:  uint64(currentRoot.TreeSize),
-		Timestamp: uint64(currentRoot.TimestampNanos / 1000 / 1000),
-	}
-	// Note: The size was checked in getSignedLogRoot.
-	copy(sth.SHA256RootHash[:], currentRoot.RootHash)
-
-	// Add the signature over the STH contents.
-	err = signV1TreeHead(sg.li.signer, sth, &sg.cache)
-	if err != nil || len(sth.TreeHeadSignature.Signature) == 0 {
-		return nil, fmt.Errorf("failed to sign tree head: %v", err)
-	}
-
-	return sth, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Build the CT STH object, except the signature.
+
+// Note: The size was checked in getSignedLogRoot.
+
+// Add the signature over the STH contents.
 
 // MirrorSTHGetter is an STHGetter implementation for mirror logs. It assumes
 // no knowledge of the key, and returns STHs obtained from an external source
@@ -103,62 +89,31 @@ type MirrorSTHGetter struct {
 // to ensure that the mirror doesn't expose a "future" state of the log before
 // it is properly stored in Trillian.
 func (sg *MirrorSTHGetter) GetSTH(ctx context.Context) (*ct.SignedTreeHead, error) {
-	currentRoot, err := getSignedLogRoot(ctx, sg.li.rpcClient, sg.li.logID, sg.li.LogPrefix)
-	if err != nil {
-		return nil, err
-	}
-
-	sth, err := sg.st.GetMirrorSTH(ctx, int64(currentRoot.TreeSize)) // nolint:staticcheck
-	if err != nil {
-		return nil, err
-	}
-	// TODO(pavelkalinnikov): Check sth signature.
-	// TODO(pavelkalinnikov): Check consistency between slr and sth.
-	return sth, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// nolint:staticcheck
+
+// TODO(pavelkalinnikov): Check sth signature.
+// TODO(pavelkalinnikov): Check consistency between slr and sth.
 
 // getSignedLogRoot obtains the latest LogRootV1 from Trillian log.
 // nolint:staticcheck
 func getSignedLogRoot(ctx context.Context, client trillian.TrillianLogClient, logID int64, prefix string) (*types.LogRootV1, error) {
-	req := trillian.GetLatestSignedLogRootRequest{LogId: logID}
-	if q := ctx.Value(remoteQuotaCtxKey); q != nil {
-		quotaUser, ok := q.(string)
-		if !ok {
-			return nil, fmt.Errorf("incorrect quota value: %v, type %T", q, q)
-		}
-		req.ChargeTo = appendUserCharge(req.ChargeTo, quotaUser)
-	}
-
-	klog.V(2).Infof("%s: GetSTH => grpc.GetLatestSignedLogRoot %+v", prefix, prototext.Format(&req))
-	rsp, err := client.GetLatestSignedLogRoot(ctx, &req)
-	klog.V(2).Infof("%s: GetSTH <= grpc.GetLatestSignedLogRoot err=%v", prefix, err)
-	if err != nil {
-		return nil, err
-	}
-
-	// Check over the response.
-	slr := rsp.SignedLogRoot
-	if slr == nil {
-		return nil, errors.New("no log root returned")
-	}
-	klog.V(3).Infof("%s: GetSTH <= slr=%+v", prefix, slr)
-	var currentRoot types.LogRootV1
-	if err := currentRoot.UnmarshalBinary(slr.GetLogRoot()); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal root: %v", slr)
-	}
-	if hashSize := len(currentRoot.RootHash); hashSize != sha256.Size {
-		return nil, fmt.Errorf("bad hash size from backend expecting: %d got %d", sha256.Size, hashSize)
-	}
-
-	return &currentRoot, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Check over the response.
 
 // DefaultMirrorSTHFactory creates DefaultMirrorSTHStorage instances.
 type DefaultMirrorSTHFactory struct{}
 
 // NewStorage creates a dummy STH storage.
 func (f DefaultMirrorSTHFactory) NewStorage(logID [sha256.Size]byte) (MirrorSTHStorage, error) {
-	return DefaultMirrorSTHStorage{}, nil
+	_ = "STUB: not implemented"
+	return *new(MirrorSTHStorage), nil
 }
 
 // DefaultMirrorSTHStorage is a dummy STH storage that always returns an error.
@@ -166,5 +121,6 @@ type DefaultMirrorSTHStorage struct{}
 
 // GetMirrorSTH returns an error.
 func (st DefaultMirrorSTHStorage) GetMirrorSTH(ctx context.Context, maxTreeSize int64) (*ct.SignedTreeHead, error) {
-	return nil, errors.New("not implemented")
+	_ = "STUB: not implemented"
+	return nil, nil
 }

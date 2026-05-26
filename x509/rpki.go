@@ -5,11 +5,6 @@
 package x509
 
 import (
-	"bytes"
-	"encoding/binary"
-	"errors"
-	"fmt"
-
 	"github.com/google/certificate-transparency-go/asn1"
 )
 
@@ -61,6 +56,7 @@ type ipAddressRange struct {
 }
 
 func parseRPKIAddrBlocks(data []byte, nfe *NonFatalErrors) []*IPAddressFamilyBlocks {
+	_ = "STUB: not implemented"
 	// RFC 3779 2.2.3
 	//   IPAddrBlocks        ::= SEQUENCE OF IPAddressFamily
 	//
@@ -81,69 +77,16 @@ func parseRPKIAddrBlocks(data []byte, nfe *NonFatalErrors) []*IPAddressFamilyBlo
 	//      max                  IPAddress }
 	//
 	//   IPAddress           ::= BIT STRING
-
-	var addrBlocks []ipAddressFamily
-	if rest, err := asn1.Unmarshal(data, &addrBlocks); err != nil {
-		nfe.AddError(fmt.Errorf("failed to asn1.Unmarshal ipAddrBlocks extension: %v", err))
-		return nil
-	} else if len(rest) != 0 {
-		nfe.AddError(errors.New("trailing data after ipAddrBlocks extension"))
-		return nil
-	}
-
-	var results []*IPAddressFamilyBlocks
-	for i, block := range addrBlocks {
-		var fam IPAddressFamilyBlocks
-		if l := len(block.AddressFamily); l < 2 || l > 3 {
-			nfe.AddError(fmt.Errorf("invalid address family length (%d) for ipAddrBlock.addressFamily", l))
-			continue
-		}
-		fam.AFI = binary.BigEndian.Uint16(block.AddressFamily[0:2])
-		if len(block.AddressFamily) > 2 {
-			fam.SAFI = block.AddressFamily[2]
-		}
-		// IPAddressChoice is an ASN.1 CHOICE where the chosen alternative is indicated by (implicit)
-		// tagging of the alternatives -- here, either NULL or SEQUENCE OF.
-		if bytes.Equal(block.Choice.FullBytes, asn1.NullBytes) {
-			fam.InheritFromIssuer = true
-			results = append(results, &fam)
-			continue
-		}
-
-		var addrRanges []asn1.RawValue
-		if _, err := asn1.Unmarshal(block.Choice.FullBytes, &addrRanges); err != nil {
-			nfe.AddError(fmt.Errorf("failed to asn1.Unmarshal ipAddrBlocks[%d].ipAddressChoice.addressesOrRanges: %v", i, err))
-			continue
-		}
-		for j, ar := range addrRanges {
-			// Each IPAddressOrRange is a CHOICE where the alternatives have distinct (implicit)
-			// tags -- here, either BIT STRING or SEQUENCE.
-			switch ar.Tag {
-			case asn1.TagBitString:
-				// BIT STRING for single prefix IPAddress
-				var val asn1.BitString
-				if _, err := asn1.Unmarshal(ar.FullBytes, &val); err != nil {
-					nfe.AddError(fmt.Errorf("failed to asn1.Unmarshal ipAddrBlocks[%d].ipAddressChoice.addressesOrRanges[%d].addressPrefix: %v", i, j, err))
-					continue
-				}
-				fam.AddressPrefixes = append(fam.AddressPrefixes, IPAddressPrefix(val))
-
-			case asn1.TagSequence:
-				var val ipAddressRange
-				if _, err := asn1.Unmarshal(ar.FullBytes, &val); err != nil {
-					nfe.AddError(fmt.Errorf("failed to asn1.Unmarshal ipAddrBlocks[%d].ipAddressChoice.addressesOrRanges[%d].addressRange: %v", i, j, err))
-					continue
-				}
-				fam.AddressRanges = append(fam.AddressRanges, IPAddressRange{Min: IPAddressPrefix(val.Min), Max: IPAddressPrefix(val.Max)})
-
-			default:
-				nfe.AddError(fmt.Errorf("unexpected ASN.1 type in ipAddrBlocks[%d].ipAddressChoice.addressesOrRanges[%d]: %+v", i, j, ar))
-			}
-		}
-		results = append(results, &fam)
-	}
-	return results
+	return nil
 }
+
+// IPAddressChoice is an ASN.1 CHOICE where the chosen alternative is indicated by (implicit)
+// tagging of the alternatives -- here, either NULL or SEQUENCE OF.
+
+// Each IPAddressOrRange is a CHOICE where the alternatives have distinct (implicit)
+// tags -- here, either BIT STRING or SEQUENCE.
+
+// BIT STRING for single prefix IPAddress
 
 // ASIDRange describes an inclusive range of AS Identifiers (AS numbers or routing
 // domain identifiers).
@@ -170,6 +113,7 @@ type asIdentifiers struct {
 }
 
 func parseASIDChoice(val asn1.RawValue, nfe *NonFatalErrors) *ASIdentifiers {
+	_ = "STUB: not implemented"
 	// RFC 3779 2.3.2
 	//   ASIdentifierChoice  ::= CHOICE {
 	//      inherit              NULL, -- inherit from issuer --
@@ -181,62 +125,22 @@ func parseASIDChoice(val asn1.RawValue, nfe *NonFatalErrors) *ASIdentifiers {
 	//       min                 ASId,
 	//       max                 ASId }
 	//   ASId                ::= INTEGER
-	if len(val.FullBytes) == 0 { // OPTIONAL
-		return nil
-	}
-	// ASIdentifierChoice is an ASN.1 CHOICE where the chosen alternative is indicated by (implicit)
-	// tagging of the alternatives -- here, either NULL or SEQUENCE OF.
-	if bytes.Equal(val.Bytes, asn1.NullBytes) {
-		return &ASIdentifiers{InheritFromIssuer: true}
-	}
-	var ids []asn1.RawValue
-	if rest, err := asn1.Unmarshal(val.Bytes, &ids); err != nil {
-		nfe.AddError(fmt.Errorf("failed to asn1.Unmarshal ASIdentifiers.asIdsOrRanges: %v", err))
-		return nil
-	} else if len(rest) != 0 {
-		nfe.AddError(errors.New("trailing data after ASIdentifiers.asIdsOrRanges"))
-		return nil
-	}
-	var asID ASIdentifiers
-	for i, id := range ids {
-		// Each ASIdOrRange is a CHOICE where the alternatives have distinct (implicit)
-		// tags -- here, either INTEGER or SEQUENCE.
-		switch id.Tag {
-		case asn1.TagInteger:
-			var val int
-			if _, err := asn1.Unmarshal(id.FullBytes, &val); err != nil {
-				nfe.AddError(fmt.Errorf("failed to asn1.Unmarshal ASIdentifiers.asIdsOrRanges[%d].id: %v", i, err))
-				continue
-			}
-			asID.ASIDs = append(asID.ASIDs, val)
-
-		case asn1.TagSequence:
-			var val ASIDRange
-			if _, err := asn1.Unmarshal(id.FullBytes, &val); err != nil {
-				nfe.AddError(fmt.Errorf("failed to asn1.Unmarshal ASIdentifiers.asIdsOrRanges[%d].range: %v", i, err))
-				continue
-			}
-			asID.ASIDRanges = append(asID.ASIDRanges, val)
-
-		default:
-			nfe.AddError(fmt.Errorf("unexpected value in ASIdentifiers.asIdsOrRanges[%d]: %+v", i, id))
-		}
-	}
-	return &asID
+	return nil
 }
 
+// OPTIONAL
+
+// ASIdentifierChoice is an ASN.1 CHOICE where the chosen alternative is indicated by (implicit)
+// tagging of the alternatives -- here, either NULL or SEQUENCE OF.
+
+// Each ASIdOrRange is a CHOICE where the alternatives have distinct (implicit)
+// tags -- here, either INTEGER or SEQUENCE.
+
 func parseRPKIASIdentifiers(data []byte, nfe *NonFatalErrors) (*ASIdentifiers, *ASIdentifiers) {
+	_ = "STUB: not implemented"
 	// RFC 3779 2.3.2
 	//   ASIdentifiers       ::= SEQUENCE {
 	//       asnum               [0] EXPLICIT ASIdentifierChoice OPTIONAL,
 	//       rdi                 [1] EXPLICIT ASIdentifierChoice OPTIONAL}
-	var asIDs asIdentifiers
-	if rest, err := asn1.Unmarshal(data, &asIDs); err != nil {
-		nfe.AddError(fmt.Errorf("failed to asn1.Unmarshal ASIdentifiers extension: %v", err))
-		return nil, nil
-	} else if len(rest) != 0 {
-		nfe.AddError(errors.New("trailing data after ASIdentifiers extension"))
-		return nil, nil
-	}
-	return parseASIDChoice(asIDs.ASNum, nfe), parseASIDChoice(asIDs.RDI, nfe)
+	return nil, nil
 }

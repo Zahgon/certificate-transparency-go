@@ -16,11 +16,9 @@ package submission
 
 import (
 	"context"
-	"fmt"
 	"sync"
 	"time"
 
-	"github.com/google/certificate-transparency-go/schedule"
 	"github.com/google/trillian/monitoring"
 )
 
@@ -31,7 +29,8 @@ var (
 
 // logRefInitMetrics initializes all the exported metrics.
 func logRefInitMetrics(ctx context.Context, mf monitoring.MetricFactory) {
-	logListLastRefresh = mf.NewGauge("log_list_last_refresh", "Unix timestamp for last successful Log-list refresh")
+	_ = "STUB: not implemented"
+	return
 }
 
 // LogListManager runs loglist updates and keeps two latest versions of Log
@@ -52,77 +51,48 @@ type LogListManager struct {
 
 // NewLogListManager creates and inits a LogListManager instance.
 func NewLogListManager(llr LogListRefresher, mf monitoring.MetricFactory) *LogListManager {
-	if mf == nil {
-		mf = monitoring.InertMetricFactory{}
-	}
-	return &LogListManager{
-		Errors:    make(chan error, 1),
-		LLUpdates: make(chan LogListData, 1),
-		llr:       llr,
-		mtf:       mf,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Run starts regular LogList checks and associated versions archiving.
 // Emits errors and Loglist-updates into its corresponding channels, expected
 // to have readers listening.
 func (llm *LogListManager) Run(ctx context.Context, llRefresh time.Duration) {
-	llm.llRefreshInterval = llRefresh
-	logRefOnce.Do(func() { logRefInitMetrics(ctx, llm.mtf) })
-	go schedule.Every(ctx, llm.llRefreshInterval, llm.refreshLogListAndNotify)
+	_ = "STUB: not implemented"
+	return
 }
 
 // refreshLogListAndNotify runs single Log-list refresh and propagates data and
 // errors to corresponding channels
 func (llm *LogListManager) refreshLogListAndNotify(ctx context.Context) {
-	if lld, err := llm.RefreshLogList(ctx); err != nil {
-		llm.Errors <- err
-	} else if lld != nil {
-		llm.LLUpdates <- llm.ProduceClientLogList()
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // GetTwoLatestLogLists returns last version of Log list and a previous one.
 func (llm *LogListManager) GetTwoLatestLogLists() (*LogListData, *LogListData) {
-	llm.mu.Lock()
-	defer llm.mu.Unlock()
-	return llm.latestLL, llm.previousLL
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // RefreshLogList reads Log List one time and runs updates if necessary.
 func (llm *LogListManager) RefreshLogList(ctx context.Context) (*LogListData, error) {
-	if llm.llr == nil {
-		return nil, fmt.Errorf("the LogListManager has no LogListRefresher")
-	}
-	ll, err := llm.llr.Refresh()
-	if err != nil {
-		return nil, err
-	}
-	logListLastRefresh.Set(float64(time.Now().Unix()))
-	if ll == nil {
-		// No updates
-		return nil, nil
-	}
-	llm.mu.Lock()
-	defer llm.mu.Unlock()
-	llm.previousLL = llm.latestLL
-	llm.latestLL = ll
-	return llm.latestLL, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// No updates
 
 // ProduceClientLogList applies client filtration on Log list.
 func (llm *LogListManager) ProduceClientLogList() LogListData {
+	_ = "STUB: not implemented"
 	// TODO(Mercurrent): Add filtration
-	clientLL := *(llm.latestLL)
-	return clientLL
+	return *new(LogListData)
 }
 
 // Source exposes internal Log list path.
-func (llm *LogListManager) Source() string {
-	return llm.llr.Source()
-}
+func (llm *LogListManager) Source() string { _ = "STUB: not implemented"; return "" }
 
 // LastJSON returns last version of Log list in JSON.
-func (llm *LogListManager) LastJSON() []byte {
-	return llm.llr.LastJSON()
-}
+func (llm *LogListManager) LastJSON() []byte { _ = "STUB: not implemented"; return nil }

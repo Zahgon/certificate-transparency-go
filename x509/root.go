@@ -12,14 +12,6 @@ var (
 	systemRootsErr error
 )
 
-func systemRootsPool() *CertPool {
-	once.Do(initSystemRoots)
-	return systemRoots
-}
+func systemRootsPool() *CertPool { _ = "STUB: not implemented"; return nil }
 
-func initSystemRoots() {
-	systemRoots, systemRootsErr = loadSystemRoots()
-	if systemRootsErr != nil {
-		systemRoots = nil
-	}
-}
+func initSystemRoots() { _ = "STUB: not implemented"; return }

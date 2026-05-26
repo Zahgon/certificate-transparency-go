@@ -16,8 +16,6 @@ package scanner
 
 import (
 	"crypto/sha256"
-	"encoding/base64"
-	"log"
 )
 
 const (
@@ -357,44 +355,7 @@ const (
 		"PYoTKJnuJrxlkEBv0K7wozbn5Km2dpOqCAaqbf8WKa3mvAAA="
 )
 
-func makeParent(a []byte, b []byte) [sha256.Size]byte {
-	if len(a) != len(b) {
-		log.Fatalf("a & b are different lengths: %d vs %d", len(a), len(b))
-	}
-	if len(a) != sha256.Size {
-		log.Fatalf("a & b incorrect length for Sha256 hash")
-	}
-	var r [sha256.Size * 2]byte
-	copy(r[0:31], a)
-	copy(r[32:63], b)
-	return sha256.Sum256(r[:])
-}
+func makeParent(a []byte, b []byte) [sha256.Size]byte { _ = "STUB: not implemented"; return nil }
 
 // CalcRootHash calculates the root hash for the test data.
-func CalcRootHash() {
-	e0, err := base64.StdEncoding.DecodeString(Entry0)
-	if err != nil {
-		log.Fatal(err)
-	}
-	h0 := sha256.Sum256(e0)
-	e1, err := base64.StdEncoding.DecodeString(Entry1)
-	if err != nil {
-		log.Fatal(err)
-	}
-	h1 := sha256.Sum256(e1)
-	e2, err := base64.StdEncoding.DecodeString(Entry2)
-	if err != nil {
-		log.Fatal(err)
-	}
-	h2 := sha256.Sum256(e2)
-	e3, err := base64.StdEncoding.DecodeString(Entry3)
-	if err != nil {
-		log.Fatal(err)
-	}
-	h3 := sha256.Sum256(e3)
-
-	hash01 := makeParent(h0[:], h1[:])
-	hash23 := makeParent(h2[:], h3[:])
-	root := makeParent(hash01[:], hash23[:])
-	log.Println(base64.StdEncoding.EncodeToString(root[:]))
-}
+func CalcRootHash() { _ = "STUB: not implemented"; return }

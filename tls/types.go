@@ -16,10 +16,6 @@ package tls
 
 import (
 	"crypto"
-	"crypto/dsa" //nolint:staticcheck
-	"crypto/ecdsa"
-	"crypto/rsa"
-	"fmt"
 )
 
 // DigitallySigned gives information about a signature, including the algorithm used
@@ -29,9 +25,7 @@ type DigitallySigned struct {
 	Signature []byte `tls:"minlen:0,maxlen:65535"`
 }
 
-func (d DigitallySigned) String() string {
-	return fmt.Sprintf("Signature: HashAlgo=%v SignAlgo=%v Value=%x", d.Algorithm.Hash, d.Algorithm.Signature, d.Signature)
-}
+func (d DigitallySigned) String() string { _ = "STUB: not implemented"; return "" }
 
 // SignatureAndHashAlgorithm gives information about the algorithms used for a
 // signature.  Defined in RFC 5246 s7.4.1.4.1.
@@ -54,26 +48,7 @@ const (
 	SHA512 HashAlgorithm = 6
 )
 
-func (h HashAlgorithm) String() string {
-	switch h {
-	case None:
-		return "None"
-	case MD5:
-		return "MD5"
-	case SHA1:
-		return "SHA1"
-	case SHA224:
-		return "SHA224"
-	case SHA256:
-		return "SHA256"
-	case SHA384:
-		return "SHA384"
-	case SHA512:
-		return "SHA512"
-	default:
-		return fmt.Sprintf("UNKNOWN(%d)", h)
-	}
-}
+func (h HashAlgorithm) String() string { _ = "STUB: not implemented"; return "" }
 
 // SignatureAlgorithm enum from RFC 5246 s7.4.1.4.1.
 type SignatureAlgorithm Enum
@@ -86,32 +61,11 @@ const (
 	ECDSA     SignatureAlgorithm = 3
 )
 
-func (s SignatureAlgorithm) String() string {
-	switch s {
-	case Anonymous:
-		return "Anonymous"
-	case RSA:
-		return "RSA"
-	case DSA:
-		return "DSA"
-	case ECDSA:
-		return "ECDSA"
-	default:
-		return fmt.Sprintf("UNKNOWN(%d)", s)
-	}
-}
+func (s SignatureAlgorithm) String() string { _ = "STUB: not implemented"; return "" }
 
 // SignatureAlgorithmFromPubKey returns the algorithm used for this public key.
 // ECDSA, RSA, and DSA keys are supported. Other key types will return Anonymous.
 func SignatureAlgorithmFromPubKey(k crypto.PublicKey) SignatureAlgorithm {
-	switch k.(type) {
-	case *ecdsa.PublicKey:
-		return ECDSA
-	case *rsa.PublicKey:
-		return RSA
-	case *dsa.PublicKey:
-		return DSA
-	default:
-		return Anonymous
-	}
+	_ = "STUB: not implemented"
+	return *new(SignatureAlgorithm)
 }

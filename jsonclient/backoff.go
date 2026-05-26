@@ -31,42 +31,13 @@ const (
 )
 
 func (b *backoff) set(override *time.Duration) time.Duration {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.notBefore.After(time.Now()) {
-		if override != nil {
-			// If existing backoff is set but override would be longer than
-			// it then set it to that.
-			notBefore := time.Now().Add(*override)
-			if notBefore.After(b.notBefore) {
-				b.notBefore = notBefore
-			}
-		}
-		return time.Until(b.notBefore)
-	}
-	var wait time.Duration
-	if override != nil {
-		wait = *override
-	} else {
-		if b.multiplier < maxMultiplier {
-			b.multiplier++
-		}
-		wait = time.Second * time.Duration(1<<(b.multiplier-1))
-	}
-	b.notBefore = time.Now().Add(wait)
-	return wait
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
-func (b *backoff) decreaseMultiplier() {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.multiplier > 0 {
-		b.multiplier--
-	}
-}
+// If existing backoff is set but override would be longer than
+// it then set it to that.
 
-func (b *backoff) until() time.Time {
-	b.mu.RLock()
-	defer b.mu.RUnlock()
-	return b.notBefore
-}
+func (b *backoff) decreaseMultiplier() { _ = "STUB: not implemented"; return }
+
+func (b *backoff) until() time.Time { _ = "STUB: not implemented"; return *new(time.Time) }

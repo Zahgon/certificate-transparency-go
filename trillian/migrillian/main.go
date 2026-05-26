@@ -18,21 +18,15 @@ package main
 
 import (
 	"context"
-	"errors"
 	"flag"
-	"fmt"
 	"net/http"
-	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"k8s.io/klog/v2"
 
-	"github.com/google/certificate-transparency-go/client"
-	"github.com/google/certificate-transparency-go/jsonclient"
 	"github.com/google/certificate-transparency-go/trillian/migrillian/configpb"
 	"github.com/google/certificate-transparency-go/trillian/migrillian/core"
-	"github.com/google/trillian"
 	"github.com/google/trillian/monitoring"
 	"github.com/google/trillian/monitoring/prometheus"
 	"github.com/google/trillian/util"
@@ -119,49 +113,17 @@ func getController(
 	ef election2.Factory,
 	conn *grpc.ClientConn,
 ) (*core.Controller, error) {
-	ctOpts := jsonclient.Options{PublicKeyDER: cfg.PublicKey.Der, UserAgent: "ct-go-migrillian/1.0"}
-	ctClient, err := client.New(cfg.SourceUri, httpClient, ctOpts)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create CT client: %v", err)
-	}
-	plClient, err := newPreorderedLogClient(ctx, conn, cfg)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create PreorderedLogClient: %v", err)
-	}
-
-	opts := core.OptionsFromConfig(cfg)
-	return core.NewController(opts, ctClient, plClient, ef, mf), nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // getConfig returns MigrillianConfig loaded from the file specified in flags.
-func getConfig() (*configpb.MigrillianConfig, error) {
-	if len(*cfgPath) == 0 {
-		return nil, errors.New("config file not specified")
-	}
-	cfg, err := core.LoadConfigFromFile(*cfgPath)
-	if err != nil {
-		return nil, err
-	}
-	return cfg, nil
-}
+func getConfig() (*configpb.MigrillianConfig, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // getHTTPClient returns an HTTP client created from flags.
-func getHTTPClient() *http.Client {
-	transport := &http.Transport{
-		TLSHandshakeTimeout:   30 * time.Second,
-		DisableKeepAlives:     false,
-		MaxIdleConns:          *maxIdleConns,
-		MaxIdleConnsPerHost:   *maxIdleConnsPerHost,
-		IdleConnTimeout:       90 * time.Second,
-		ResponseHeaderTimeout: 30 * time.Second,
-		ExpectContinueTimeout: 1 * time.Second,
-	}
-	// TODO(pavelkalinnikov): Make the timeout tunable.
-	return &http.Client{
-		Timeout:   10 * time.Second,
-		Transport: transport,
-	}
-}
+func getHTTPClient() *http.Client { _ = "STUB: not implemented"; return nil }
+
+// TODO(pavelkalinnikov): Make the timeout tunable.
 
 // newPreorderedLogClient creates a PreorderedLogClient for the specified tree.
 func newPreorderedLogClient(
@@ -169,27 +131,17 @@ func newPreorderedLogClient(
 	conn *grpc.ClientConn,
 	cfg *configpb.MigrationConfig,
 ) (*core.PreorderedLogClient, error) {
-	admin := trillian.NewTrillianAdminClient(conn)
-	gt := trillian.GetTreeRequest{TreeId: cfg.LogId}
-	tree, err := admin.GetTree(ctx, &gt)
-	if err != nil {
-		return nil, err
-	}
-	log := trillian.NewTrillianLogClient(conn)
-	pref := fmt.Sprintf("%d", cfg.LogId)
-	return core.NewPreorderedLogClient(log, tree, cfg.IdentityFunction, pref)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // getElectionFactory returns an election factory based on flags, and a
 // function which releases the resources associated with the factory.
 func getElectionFactory() (election2.Factory, func()) {
-	if *forceMaster {
-		klog.Warning("Acting as master for all logs")
-		return election2.NoopFactory{}, func() {}
-	}
-	// There isn't any evidence of anyone running Migrillian. Of this possibly zero
-	// set, it's presumed that zero people require etcd. If we're wrong we could re-add
-	// support, but removing until there's any demand.
-	klog.Exit("Migrillian no longer supports etcd. Please raise an issue in this repo if this affects you. Use --force_master to run without election.")
-	return nil, nil
+	_ = "STUB: not implemented"
+	return *new(election2.Factory), nil
 }
+
+// There isn't any evidence of anyone running Migrillian. Of this possibly zero
+// set, it's presumed that zero people require etcd. If we're wrong we could re-add
+// support, but removing until there's any demand.

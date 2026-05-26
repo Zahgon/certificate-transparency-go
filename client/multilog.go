@@ -16,19 +16,11 @@ package client
 
 import (
 	"context"
-	"crypto/sha256"
-	"errors"
-	"fmt"
 	"net/http"
-	"os"
 	"time"
 
 	ct "github.com/google/certificate-transparency-go"
 	"github.com/google/certificate-transparency-go/client/configpb"
-	"github.com/google/certificate-transparency-go/jsonclient"
-	"github.com/google/certificate-transparency-go/x509"
-	"google.golang.org/protobuf/encoding/prototext"
-	"google.golang.org/protobuf/proto"
 )
 
 type interval struct {
@@ -39,26 +31,8 @@ type interval struct {
 // TemporalLogConfigFromFile creates a TemporalLogConfig object from the given
 // filename, which should contain text-protobuf encoded configuration data.
 func TemporalLogConfigFromFile(filename string) (*configpb.TemporalLogConfig, error) {
-	if len(filename) == 0 {
-		return nil, errors.New("log config filename empty")
-	}
-
-	cfgBytes, err := os.ReadFile(filename)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read log config: %v", err)
-	}
-
-	var cfg configpb.TemporalLogConfig
-	if txtErr := prototext.Unmarshal(cfgBytes, &cfg); txtErr != nil {
-		if binErr := proto.Unmarshal(cfgBytes, &cfg); binErr != nil {
-			return nil, fmt.Errorf("failed to parse TemporalLogConfig from %q as text protobuf (%v) or binary protobuf (%v)", filename, txtErr, binErr)
-		}
-	}
-
-	if len(cfg.Shard) == 0 {
-		return nil, errors.New("empty log config found")
-	}
-	return &cfg, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // AddLogClient is an interface that allows adding certificates and pre-certificates to a log.
@@ -79,145 +53,43 @@ type TemporalLogClient struct {
 // NewTemporalLogClient builds a new client for interacting with a temporal log.
 // The provided config should be contiguous and chronological.
 func NewTemporalLogClient(cfg *configpb.TemporalLogConfig, hc *http.Client) (*TemporalLogClient, error) {
-	if len(cfg.GetShard()) == 0 {
-		return nil, errors.New("empty config")
-	}
-
-	overall, err := shardInterval(cfg.Shard[0])
-	if err != nil {
-		return nil, fmt.Errorf("cfg.Shard[0] invalid: %v", err)
-	}
-	intervals := make([]interval, 0, len(cfg.Shard))
-	intervals = append(intervals, overall)
-	for i := 1; i < len(cfg.Shard); i++ {
-		interval, err := shardInterval(cfg.Shard[i])
-		if err != nil {
-			return nil, fmt.Errorf("cfg.Shard[%d] invalid: %v", i, err)
-		}
-		if overall.upper == nil {
-			return nil, fmt.Errorf("cfg.Shard[%d] extends an interval with no upper bound", i)
-		}
-		if interval.lower == nil {
-			return nil, fmt.Errorf("cfg.Shard[%d] has no lower bound but extends an interval", i)
-		}
-		if !interval.lower.Equal(*overall.upper) {
-			return nil, fmt.Errorf("cfg.Shard[%d] starts at %v but previous interval ended at %v", i, interval.lower, overall.upper)
-		}
-		overall.upper = interval.upper
-		intervals = append(intervals, interval)
-	}
-	clients := make([]*LogClient, 0, len(cfg.Shard))
-	for i, shard := range cfg.Shard {
-		opts := jsonclient.Options{UserAgent: "ct-go-multilog/1.0"}
-		opts.PublicKeyDER = shard.GetPublicKeyDer()
-		c, err := New(shard.Uri, hc, opts)
-		if err != nil {
-			return nil, fmt.Errorf("failed to create client for cfg.Shard[%d]: %v", i, err)
-		}
-		clients = append(clients, c)
-	}
-	tlc := TemporalLogClient{
-		Clients:   clients,
-		intervals: intervals,
-	}
-	return &tlc, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // GetAcceptedRoots retrieves the set of acceptable root certificates for all
 // of the shards of a temporal log (i.e. the union).
 func (tlc *TemporalLogClient) GetAcceptedRoots(ctx context.Context) ([]ct.ASN1Cert, error) {
-	type result struct {
-		roots []ct.ASN1Cert
-		err   error
-	}
-	results := make(chan result, len(tlc.Clients))
-	for _, c := range tlc.Clients {
-		go func(c *LogClient) {
-			var r result
-			r.roots, r.err = c.GetAcceptedRoots(ctx)
-			results <- r
-		}(c)
-	}
-
-	var allRoots []ct.ASN1Cert
-	seen := make(map[[sha256.Size]byte]bool)
-	for range tlc.Clients {
-		r := <-results
-		if r.err != nil {
-			return nil, r.err
-		}
-		for _, root := range r.roots {
-			h := sha256.Sum256(root.Data)
-			if seen[h] {
-				continue
-			}
-			seen[h] = true
-			allRoots = append(allRoots, root)
-		}
-	}
-	return allRoots, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // AddChain adds the (DER represented) X509 chain to the appropriate log.
 func (tlc *TemporalLogClient) AddChain(ctx context.Context, chain []ct.ASN1Cert) (*ct.SignedCertificateTimestamp, error) {
-	return tlc.addChain(ctx, ct.X509LogEntryType, ct.AddChainPath, chain)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // AddPreChain adds the (DER represented) Precertificate chain to the appropriate log.
 func (tlc *TemporalLogClient) AddPreChain(ctx context.Context, chain []ct.ASN1Cert) (*ct.SignedCertificateTimestamp, error) {
-	return tlc.addChain(ctx, ct.PrecertLogEntryType, ct.AddPreChainPath, chain)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (tlc *TemporalLogClient) addChain(ctx context.Context, ctype ct.LogEntryType, path string, chain []ct.ASN1Cert) (*ct.SignedCertificateTimestamp, error) {
+	_ = "STUB: not implemented"
 	// Parse the first entry in the chain
-	if len(chain) == 0 {
-		return nil, errors.New("missing chain")
-	}
-	cert, err := x509.ParseCertificate(chain[0].Data)
-	if err != nil {
-		return nil, fmt.Errorf("failed to parse initial chain entry: %v", err)
-	}
-	cidx, err := tlc.IndexByDate(cert.NotAfter)
-	if err != nil {
-		return nil, fmt.Errorf("failed to find log to process cert: %v", err)
-	}
-	return tlc.Clients[cidx].addChainWithRetry(ctx, ctype, path, chain)
+	return nil, nil
 }
 
 // IndexByDate returns the index of the Clients entry that is appropriate for the given
 // date.
 func (tlc *TemporalLogClient) IndexByDate(when time.Time) (int, error) {
-	for i, interval := range tlc.intervals {
-		if (interval.lower != nil) && when.Before(*interval.lower) {
-			continue
-		}
-		if (interval.upper != nil) && !when.Before(*interval.upper) {
-			continue
-		}
-		return i, nil
-	}
-	return -1, fmt.Errorf("no log found encompassing date %v", when)
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
 func shardInterval(cfg *configpb.LogShardConfig) (interval, error) {
-	var interval interval
-	if cfg.NotAfterStart != nil {
-		if err := cfg.NotAfterStart.CheckValid(); err != nil {
-			return interval, fmt.Errorf("failed to parse NotAfterStart: %v", err)
-		}
-		t := cfg.NotAfterStart.AsTime()
-		interval.lower = &t
-	}
-	if cfg.NotAfterLimit != nil {
-		if err := cfg.NotAfterLimit.CheckValid(); err != nil {
-			return interval, fmt.Errorf("failed to parse NotAfterLimit: %v", err)
-		}
-		t := cfg.NotAfterLimit.AsTime()
-		interval.upper = &t
-	}
-
-	if interval.lower != nil && interval.upper != nil && !(*interval.lower).Before(*interval.upper) {
-		return interval, errors.New("inverted interval")
-	}
-	return interval, nil
+	_ = "STUB: not implemented"
+	return *new(interval), nil
 }

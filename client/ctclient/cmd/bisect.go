@@ -17,11 +17,8 @@ package cmd
 import (
 	"context"
 	"fmt"
-	"sort"
 
-	ct "github.com/google/certificate-transparency-go"
 	"github.com/spf13/cobra"
-	"k8s.io/klog/v2"
 )
 
 func init() {
@@ -42,42 +39,7 @@ func init() {
 }
 
 // runBisect runs the bisect command.
-func runBisect(ctx context.Context) {
-	logClient := connect(ctx)
-	if timestamp == 0 {
-		klog.Exit("No -timestamp option supplied")
-	}
-	target := timestamp
-	sth, err := logClient.GetSTH(ctx)
-	if err != nil {
-		exitWithDetails(err)
-	}
-	getEntry := func(idx int64) *ct.RawLogEntry {
-		entries, err := logClient.GetRawEntries(ctx, idx, idx)
-		if err != nil {
-			exitWithDetails(err)
-		}
-		if l := len(entries.Entries); l != 1 {
-			klog.Exitf("Unexpected number (%d) of entries received requesting index %d", l, idx)
-		}
-		logEntry, err := ct.RawLogEntryFromLeaf(idx, &entries.Entries[0])
-		if err != nil {
-			klog.Exitf("Failed to parse leaf %d: %v", idx, err)
-		}
-		return logEntry
-	}
-	// Performing a binary search assumes that the timestamps are monotonically
-	// increasing.
-	idx := sort.Search(int(sth.TreeSize), func(idx int) bool {
-		klog.V(1).Infof("check timestamp at index %d", idx)
-		entry := getEntry(int64(idx))
-		return entry.Leaf.TimestampedEntry.Timestamp >= uint64(target)
-	})
-	when := ct.TimestampToTime(uint64(target))
-	if idx >= int(sth.TreeSize) {
-		fmt.Printf("No entry with timestamp>=%d (%v) found up to tree size %d\n", target, when, sth.TreeSize)
-		return
-	}
-	fmt.Printf("First entry with timestamp>=%d (%v) found at index %d\n", target, when, idx)
-	showRawLogEntry(getEntry(int64(idx)))
-}
+func runBisect(ctx context.Context) { _ = "STUB: not implemented"; return }
+
+// Performing a binary search assumes that the timestamps are monotonically
+// increasing.

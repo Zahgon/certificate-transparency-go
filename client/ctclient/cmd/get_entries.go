@@ -16,15 +16,11 @@ package cmd
 
 import (
 	"context"
-	"encoding/pem"
 	"fmt"
-	"os"
 
 	ct "github.com/google/certificate-transparency-go"
 	"github.com/google/certificate-transparency-go/x509"
-	"github.com/google/certificate-transparency-go/x509util"
 	"github.com/spf13/cobra"
-	"k8s.io/klog/v2"
 )
 
 var (
@@ -52,80 +48,14 @@ func init() {
 }
 
 // runGetEntries runs the get-entries command.
-func runGetEntries(ctx context.Context) {
-	logClient := connect(ctx)
-	if getFirst == -1 {
-		klog.Exit("No -first option supplied")
-	}
-	if getLast == -1 {
-		getLast = getFirst
-	}
-	rsp, err := logClient.GetRawEntries(ctx, getFirst, getLast)
-	if err != nil {
-		exitWithDetails(err)
-	}
+func runGetEntries(ctx context.Context) { _ = "STUB: not implemented"; return }
 
-	for i, rawEntry := range rsp.Entries {
-		index := getFirst + int64(i)
-		rle, err := ct.RawLogEntryFromLeaf(index, &rawEntry)
-		if err != nil {
-			fmt.Printf("Index=%d Failed to unmarshal leaf entry: %v", index, err)
-			continue
-		}
-		showRawLogEntry(rle)
-	}
-}
+func showRawLogEntry(rle *ct.RawLogEntry) { _ = "STUB: not implemented"; return }
 
-func showRawLogEntry(rle *ct.RawLogEntry) {
-	ts := rle.Leaf.TimestampedEntry
-	when := ct.TimestampToTime(ts.Timestamp)
-	fmt.Printf("Index=%d Timestamp=%d (%v) ", rle.Index, ts.Timestamp, when)
-	if len(ts.Extensions) > 0 {
-		fmt.Printf("Extensions=%x ", ts.Extensions)
-	}
+// As-submitted: with signature and poison.
 
-	switch ts.EntryType {
-	case ct.X509LogEntryType:
-		fmt.Printf("X.509 certificate:\n")
-		showRawCert(*ts.X509Entry)
-	case ct.PrecertLogEntryType:
-		fmt.Printf("pre-certificate from issuer with keyhash %x:\n", ts.PrecertEntry.IssuerKeyHash)
-		showRawCert(rle.Cert) // As-submitted: with signature and poison.
-	default:
-		fmt.Printf("Unhandled log entry type %d\n", ts.EntryType)
-	}
-	if chainOut {
-		for _, c := range rle.Chain {
-			showRawCert(c)
-		}
-	}
-}
+func showRawCert(cert ct.ASN1Cert) { _ = "STUB: not implemented"; return }
 
-func showRawCert(cert ct.ASN1Cert) {
-	if textOut {
-		c, err := x509.ParseCertificate(cert.Data)
-		if err != nil {
-			klog.Errorf("Error parsing certificate: %q", err.Error())
-		}
-		if c == nil {
-			return
-		}
-		showParsedCert(c)
-	} else {
-		showPEMData(cert.Data)
-	}
-}
+func showParsedCert(cert *x509.Certificate) { _ = "STUB: not implemented"; return }
 
-func showParsedCert(cert *x509.Certificate) {
-	if textOut {
-		fmt.Printf("%s\n", x509util.CertificateToString(cert))
-	} else {
-		showPEMData(cert.Raw)
-	}
-}
-
-func showPEMData(data []byte) {
-	if err := pem.Encode(os.Stdout, &pem.Block{Type: "CERTIFICATE", Bytes: data}); err != nil {
-		klog.Errorf("Failed to PEM encode cert: %q", err.Error())
-	}
-}
+func showPEMData(data []byte) { _ = "STUB: not implemented"; return }

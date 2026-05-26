@@ -17,14 +17,9 @@ package main
 
 import (
 	"context"
-	"encoding/base64"
 	"flag"
-	"fmt"
 	"log"
-	"math/big"
 	"net/http"
-	"os"
-	"path"
 	"regexp"
 	"time"
 
@@ -32,7 +27,6 @@ import (
 	"github.com/google/certificate-transparency-go/client"
 	"github.com/google/certificate-transparency-go/jsonclient"
 	"github.com/google/certificate-transparency-go/scanner"
-	"github.com/google/certificate-transparency-go/x509"
 )
 
 const (
@@ -63,124 +57,29 @@ var (
 	dumpDir     = flag.String("dump_dir", "", "Directory to store matched certificates in")
 )
 
-func dumpData(entry *ct.RawLogEntry) {
-	if *dumpDir == "" {
-		return
-	}
-	prefix := "unknown"
-	suffix := "unknown"
-	switch eType := entry.Leaf.TimestampedEntry.EntryType; eType {
-	case ct.X509LogEntryType:
-		prefix = "cert"
-		suffix = "leaf"
-	case ct.PrecertLogEntryType:
-		prefix = "precert"
-		suffix = "precert"
-	default:
-		log.Printf("Unknown log entry type %d", eType)
-	}
-
-	if len(entry.Cert.Data) > 0 {
-		name := fmt.Sprintf("%s-%014d-%s.der", prefix, entry.Index, suffix)
-		filename := path.Join(*dumpDir, name)
-		if err := os.WriteFile(filename, entry.Cert.Data, 0644); err != nil {
-			log.Printf("Failed to dump data for %s at index %d: %v", prefix, entry.Index, err)
-		}
-	}
-
-	for ii := 0; ii < len(entry.Chain); ii++ {
-		name := fmt.Sprintf("%s-%014d-%02d.der", prefix, entry.Index, ii)
-		filename := path.Join(*dumpDir, name)
-		if err := os.WriteFile(filename, entry.Chain[ii].Data, 0644); err != nil {
-			log.Printf("Failed to dump data for CA at index %d: %v", entry.Index, err)
-		}
-	}
-}
+func dumpData(entry *ct.RawLogEntry) { _ = "STUB: not implemented"; return }
 
 // Prints out a short bit of info about |cert|, found at |index| in the
 // specified log
-func logCertInfo(entry *ct.RawLogEntry) {
-	parsedEntry, err := entry.ToLogEntry()
-	if x509.IsFatal(err) || parsedEntry.X509Cert == nil {
-		log.Printf("Process cert at index %d: <unparsed: %v>", entry.Index, err)
-	} else {
-		log.Printf("Process cert at index %d: CN: '%s'", entry.Index, parsedEntry.X509Cert.Subject.CommonName)
-	}
-	dumpData(entry)
-}
+func logCertInfo(entry *ct.RawLogEntry) { _ = "STUB: not implemented"; return }
 
 // Prints out a short bit of info about |precert|, found at |index| in the
 // specified log
-func logPrecertInfo(entry *ct.RawLogEntry) {
-	parsedEntry, err := entry.ToLogEntry()
-	if x509.IsFatal(err) || parsedEntry.Precert == nil {
-		log.Printf("Process precert at index %d: <unparsed: %v>", entry.Index, err)
-	} else {
-		log.Printf("Process precert at index %d: CN: '%s' Issuer: %s", entry.Index, parsedEntry.Precert.TBSCertificate.Subject.CommonName, parsedEntry.Precert.TBSCertificate.Issuer.CommonName)
-	}
-	dumpData(entry)
-}
+func logPrecertInfo(entry *ct.RawLogEntry) { _ = "STUB: not implemented"; return }
 
-func chainToString(certs []ct.ASN1Cert) string {
-	var output []byte
+func chainToString(certs []ct.ASN1Cert) string { _ = "STUB: not implemented"; return "" }
 
-	for _, cert := range certs {
-		output = append(output, cert.Data...)
-	}
-
-	return base64.StdEncoding.EncodeToString(output)
-}
-
-func logFullChain(entry *ct.RawLogEntry) {
-	log.Printf("Index %d: Chain: %s", entry.Index, chainToString(entry.Chain))
-}
+func logFullChain(entry *ct.RawLogEntry) { _ = "STUB: not implemented"; return }
 
 func createRegexes(regexValue string) (*regexp.Regexp, *regexp.Regexp) {
+	_ = "STUB: not implemented"
 	// Make a regex matcher
-	var certRegex *regexp.Regexp
-	precertRegex := regexp.MustCompile(regexValue)
-	switch *precertsOnly {
-	case true:
-		certRegex = regexp.MustCompile(matchesNothingRegex)
-	case false:
-		certRegex = precertRegex
-	}
-
-	return certRegex, precertRegex
+	return nil, nil
 }
 
 func createMatcherFromFlags(logClient *client.LogClient) (interface{}, error) {
-	if *parseErrors {
-		return scanner.CertParseFailMatcher{MatchNonFatalErrs: *nfParseErrors}, nil
-	}
-	if *validateErrors {
-		matcher := scanner.CertVerifyFailMatcher{}
-		matcher.PopulateRoots(context.TODO(), logClient)
-		return matcher, nil
-	}
-	if *matchIssuerRegex != "" {
-		certRegex, precertRegex := createRegexes(*matchIssuerRegex)
-		return scanner.MatchIssuerRegex{
-			CertificateIssuerRegex:    certRegex,
-			PrecertificateIssuerRegex: precertRegex}, nil
-	}
-	if *serialNumber != "" {
-		log.Printf("Using SerialNumber matcher on %s", *serialNumber)
-		var sn big.Int
-		_, success := sn.SetString(*serialNumber, 0)
-		if !success {
-			return nil, fmt.Errorf("invalid serialNumber %s", *serialNumber)
-		}
-		return scanner.MatchSerialNumber{SerialNumber: sn}, nil
-	}
-	if *sctTimestamp != 0 {
-		log.Printf("Using SCT Timestamp matcher on %d (%v)", *sctTimestamp, time.Unix(0, int64(*sctTimestamp*1000000)))
-		return scanner.MatchSCTTimestamp{Timestamp: *sctTimestamp}, nil
-	}
-	certRegex, precertRegex := createRegexes(*matchSubjectRegex)
-	return scanner.MatchSubjectRegex{
-		CertificateSubjectRegex:    certRegex,
-		PrecertificateSubjectRegex: precertRegex}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func main() {

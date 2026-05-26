@@ -16,21 +16,10 @@ package core
 
 import (
 	"context"
-	"sync"
 )
 
 // RunMigration migrates data from a number of CT logs to Trillian. Each log's
 // migration is coordinated by the corresponding Controller. This function
 // terminates when all Controllers are done (possibly with an error, or as a
 // result of canceling the passed in context).
-func RunMigration(ctx context.Context, ctrls []*Controller) {
-	var wg sync.WaitGroup
-	for _, ctrl := range ctrls {
-		wg.Add(1)
-		go func(ctrl *Controller) {
-			defer wg.Done()
-			ctrl.RunWhenMasterWithRestarts(ctx)
-		}(ctrl)
-	}
-	wg.Wait()
-}
+func RunMigration(ctx context.Context, ctrls []*Controller) { _ = "STUB: not implemented"; return }

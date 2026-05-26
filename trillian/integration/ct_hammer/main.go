@@ -19,28 +19,22 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
-	"crypto/tls"
 	"encoding/base64"
 	"flag"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
-	"strings"
 	"sync"
 	"time"
 
-	"github.com/google/certificate-transparency-go/client"
-	"github.com/google/certificate-transparency-go/jsonclient"
 	"github.com/google/certificate-transparency-go/loglist3"
 	"github.com/google/certificate-transparency-go/trillian/ctfe"
 	"github.com/google/certificate-transparency-go/trillian/ctfe/configpb"
 	"github.com/google/certificate-transparency-go/trillian/integration"
-	"github.com/google/certificate-transparency-go/x509util"
 	"github.com/google/trillian/monitoring"
 	"github.com/google/trillian/monitoring/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
-	"golang.org/x/time/rate"
 	"k8s.io/klog/v2"
 )
 
@@ -91,83 +85,15 @@ var (
 )
 
 func newLimiter(limit int) integration.Limiter {
-	if limit <= 0 {
-		return nil
-	}
-	return rate.NewLimiter(rate.Limit(limit), 1)
+	_ = "STUB: not implemented"
+	return *new(integration.Limiter)
 }
 
 // copierGeneratorFactory returns a function that creates per-Log ChainGenerator instances
 // that are based off a source CT log specified by the command line arguments.
 func copierGeneratorFactory(ctx context.Context) integration.GeneratorFactory {
-	var tlsCfg *tls.Config
-	if *skipHTTPSVerify {
-		klog.Warning("Skipping HTTPS connection verification")
-		tlsCfg = &tls.Config{InsecureSkipVerify: *skipHTTPSVerify}
-	}
-	httpClient := &http.Client{
-		Timeout: 60 * time.Second,
-		Transport: &http.Transport{
-			TLSHandshakeTimeout:   30 * time.Second,
-			ResponseHeaderTimeout: 30 * time.Second,
-			MaxIdleConnsPerHost:   10,
-			DisableKeepAlives:     false,
-			MaxIdleConns:          100,
-			IdleConnTimeout:       90 * time.Second,
-			ExpectContinueTimeout: 1 * time.Second,
-			TLSClientConfig:       tlsCfg,
-		},
-	}
-	uri := *srcLogURI
-	var opts jsonclient.Options
-	if *srcPubKey != "" {
-		pubkey, err := os.ReadFile(*srcPubKey)
-		if err != nil {
-			klog.Exit(err)
-		}
-		opts.PublicKey = string(pubkey)
-	}
-	if len(*srcLogName) > 0 {
-		llData, err := x509util.ReadFileOrURL(*logList, httpClient)
-		if err != nil {
-			klog.Exitf("Failed to read log list: %v", err)
-		}
-		ll, err := loglist3.NewFromJSON(llData)
-		if err != nil {
-			klog.Exitf("Failed to build log list: %v", err)
-		}
-
-		logs := ll.FindLogByName(*srcLogName)
-		if len(logs) == 0 {
-			klog.Exitf("No log with name like %q found in loglist %q", *srcLogName, *logList)
-		}
-		if len(logs) > 1 {
-			logNames := make([]string, len(logs))
-			for i, log := range logs {
-				logNames[i] = fmt.Sprintf("%q", log.Description)
-			}
-			klog.Exitf("Multiple logs with name like %q found in loglist: %s", *srcLogName, strings.Join(logNames, ","))
-		}
-		uri = "https://" + logs[0].URL
-		if opts.PublicKey == "" {
-			opts.PublicKeyDER = logs[0].Key
-		}
-	}
-
-	logClient, err := client.New(uri, httpClient, opts)
-	if err != nil {
-		klog.Exitf("Failed to create client for %q: %v", uri, err)
-	}
-	klog.Infof("Testing with certs copied from log at %s starting at index %d", uri, *startIndex)
-	genOpts := integration.CopyChainOptions{
-		StartIndex:    *startIndex,
-		BufSize:       *chainBufSize,
-		BatchSize:     *batchSize,
-		ParallelFetch: *parallelFetch,
-	}
-	return func(c *configpb.LogConfig) (integration.ChainGenerator, error) {
-		return integration.NewCopyChainGeneratorFromOpts(ctx, logClient, c, genOpts)
-	}
+	_ = "STUB: not implemented"
+	return *new(integration.GeneratorFactory)
 }
 
 func main() {

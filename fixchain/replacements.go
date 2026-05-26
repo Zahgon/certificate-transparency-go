@@ -15,9 +15,6 @@
 package fixchain
 
 import (
-	"encoding/pem"
-	"log"
-
 	"github.com/google/certificate-transparency-go/x509"
 )
 
@@ -225,28 +222,4 @@ ha+uQ1DoDj7b4KImmT4M6idBYze1/LoKcnizOQs=
 -----END CERTIFICATE-----`},
 }
 
-func urlReplacement(url string) []*x509.Certificate {
-	cs, ok := replacements[url]
-	if !ok {
-		return nil
-	}
-	var r []*x509.Certificate
-	for _, c := range cs {
-		s, _ := pem.Decode([]byte(c))
-		if s == nil {
-			log.Fatalf("Can't decode built-in: %s", c)
-			return nil
-		}
-		cert, err := x509.ParseCertificate(s.Bytes)
-		if x509.IsFatal(err) {
-			log.Fatalf("Can't parse built-in: %s\n%s", c, err)
-			return nil
-		}
-		if cert == nil {
-			log.Fatalf("Parse didn't produce a cert: %s", c)
-			return nil
-		}
-		r = append(r, cert)
-	}
-	return r
-}
+func urlReplacement(url string) []*x509.Certificate { _ = "STUB: not implemented"; return nil }

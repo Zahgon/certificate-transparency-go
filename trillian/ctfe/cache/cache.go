@@ -17,11 +17,7 @@ package cache
 
 import (
 	"context"
-	"errors"
 	"time"
-
-	"github.com/google/certificate-transparency-go/trillian/ctfe/cache/lru"
-	"github.com/google/certificate-transparency-go/trillian/ctfe/cache/noop"
 )
 
 // Type represents the cache type.
@@ -51,18 +47,6 @@ type IssuanceChainCache interface {
 
 // NewIssuanceChainCache returns noop.IssuanceChainCache for noop type or lru.IssuanceChainCache for lru cache type.
 func NewIssuanceChainCache(_ context.Context, cacheType Type, option Option) (IssuanceChainCache, error) {
-	switch cacheType {
-	case Unknown, NOOP:
-		return &noop.IssuanceChainCache{}, nil
-	case LRU:
-		if option.Size < 0 {
-			return nil, errors.New("invalid cache_size flag")
-		}
-		if option.TTL < 0*time.Second {
-			return nil, errors.New("invalid cache_ttl flag")
-		}
-		return lru.NewIssuanceChainCache(lru.CacheOption{Size: option.Size, TTL: option.TTL}), nil
-	}
-
-	return nil, errors.New("invalid cache_type flag")
+	_ = "STUB: not implemented"
+	return *new(IssuanceChainCache), nil
 }

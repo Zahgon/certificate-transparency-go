@@ -14,32 +14,11 @@
 
 package ctpolicy
 
-import (
-	"fmt"
-	"math/rand"
-)
-
 // weightedRandomSample picks an item from the weighted set and returns it.
 // Follows weight distribution provided and ignores items whose weight is 0.
 // If it's not possible (e.g. all items have 0 weights), returns error.
 // Expects all weights to be non-negative, otherwise returns error.
 func weightedRandomSample(weights map[string]float32) (string, error) {
-	var sum float32
-	for itemName, w := range weights {
-		if w < 0.0 {
-			return "", fmt.Errorf("weightedRandomSample got negative weight %v for item %v, all weights should be non-negative", w, itemName)
-		}
-		sum += w
-	}
-	r := rand.Float32() * sum
-	for itemName, w := range weights {
-		if w == 0.0 {
-			continue
-		}
-		r -= w
-		if r < 0.0 {
-			return itemName, nil
-		}
-	}
-	return "", fmt.Errorf("weightedRandomSample couldn't pick any item")
+	_ = "STUB: not implemented"
+	return "", nil
 }

@@ -18,7 +18,6 @@ package main
 import (
 	"compress/zlib"
 	"context"
-	"encoding/gob"
 	"flag"
 	"fmt"
 	"io"
@@ -60,75 +59,28 @@ var (
 )
 
 func recordSct(addedCerts chan<- *preload.AddedCert, certDer ct.ASN1Cert, sct *ct.SignedCertificateTimestamp) {
-	addedCert := preload.AddedCert{
-		CertDER:                    certDer,
-		SignedCertificateTimestamp: *sct,
-		AddedOk:                    true,
-	}
-	addedCerts <- &addedCert
+	_ = "STUB: not implemented"
+	return
 }
 
 func recordFailure(addedCerts chan<- *preload.AddedCert, certDer ct.ASN1Cert, addError error) {
-	addedCert := preload.AddedCert{
-		CertDER:      certDer,
-		AddedOk:      false,
-		ErrorMessage: addError.Error(),
-	}
-	addedCerts <- &addedCert
+	_ = "STUB: not implemented"
+	return
 }
 
 func sctDumper(addedCerts <-chan *preload.AddedCert, sctWriter io.Writer) {
-	encoder := gob.NewEncoder(sctWriter)
-
-	numAdded := 0
-	numFailed := 0
-
-	for c := range addedCerts {
-		if c.AddedOk {
-			numAdded++
-		} else {
-			numFailed++
-		}
-		if encoder != nil {
-			err := encoder.Encode(c)
-			if err != nil {
-				klog.Fatalf("failed to encode to %s: %v", *sctInputFile, err)
-			}
-		}
-	}
-	klog.Infof("Added %d certs, %d failed, total: %d\n", numAdded, numFailed, numAdded+numFailed)
+	_ = "STUB: not implemented"
+	return
 }
 
 func certSubmitter(ctx context.Context, addedCerts chan<- *preload.AddedCert, logClient client.AddLogClient, certs <-chan *ct.LogEntry) {
-	for c := range certs {
-		chain := make([]ct.ASN1Cert, len(c.Chain)+1)
-		chain[0] = ct.ASN1Cert{Data: c.X509Cert.Raw}
-		copy(chain[1:], c.Chain)
-		sct, err := logClient.AddChain(ctx, chain)
-		if err != nil {
-			klog.Errorf("failed to add chain with CN %s: %v\n", c.X509Cert.Subject.CommonName, err)
-			recordFailure(addedCerts, chain[0], err)
-			continue
-		}
-		recordSct(addedCerts, chain[0], sct)
-		klog.V(2).Infof("Added chain for CN '%s', SCT: %s\n", c.X509Cert.Subject.CommonName, sct)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func precertSubmitter(ctx context.Context, addedCerts chan<- *preload.AddedCert, logClient client.AddLogClient, precerts <-chan *ct.LogEntry) {
-	for c := range precerts {
-		chain := make([]ct.ASN1Cert, len(c.Chain)+1)
-		chain[0] = c.Precert.Submitted
-		copy(chain[1:], c.Chain)
-		sct, err := logClient.AddPreChain(ctx, chain)
-		if err != nil {
-			klog.Errorf("failed to add pre-chain with CN %s: %v", c.Precert.TBSCertificate.Subject.CommonName, err)
-			recordFailure(addedCerts, chain[0], err)
-			continue
-		}
-		recordSct(addedCerts, chain[0], sct)
-		klog.V(2).Infof("Added precert chain for CN '%s', SCT: %s\n", c.Precert.TBSCertificate.Subject.CommonName, sct)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func main() {

@@ -17,9 +17,6 @@ package ct
 
 import (
 	"crypto/sha256"
-	"encoding/base64"
-	"encoding/json"
-	"fmt"
 
 	"github.com/google/certificate-transparency-go/tls"
 	"github.com/google/certificate-transparency-go/x509"
@@ -41,16 +38,7 @@ const (
 	PrecertLogEntryType LogEntryType = 1
 )
 
-func (e LogEntryType) String() string {
-	switch e {
-	case X509LogEntryType:
-		return "X509LogEntryType"
-	case PrecertLogEntryType:
-		return "PrecertLogEntryType"
-	default:
-		return fmt.Sprintf("UnknownEntryType(%d)", e)
-	}
-}
+func (e LogEntryType) String() string { _ = "STUB: not implemented"; return "" }
 
 // RFC6962 section 2.1 requires a prefix byte on hash inputs for second preimage resistance.
 const (
@@ -66,14 +54,7 @@ type MerkleLeafType tls.Enum // tls:"maxval:255"
 // TimestampedEntryLeafType is the only defined MerkleLeafType constant from section 3.4.
 const TimestampedEntryLeafType MerkleLeafType = 0 // Entry type for an SCT
 
-func (m MerkleLeafType) String() string {
-	switch m {
-	case TimestampedEntryLeafType:
-		return "TimestampedEntryLeafType"
-	default:
-		return fmt.Sprintf("UnknownLeafType(%d)", m)
-	}
-}
+func (m MerkleLeafType) String() string { _ = "STUB: not implemented"; return "" }
 
 // Version represents the Version enum from section 3.2:
 //
@@ -85,14 +66,7 @@ const (
 	V1 Version = 0
 )
 
-func (v Version) String() string {
-	switch v {
-	case V1:
-		return "V1"
-	default:
-		return fmt.Sprintf("UnknownVersion(%d)", v)
-	}
-}
+func (v Version) String() string { _ = "STUB: not implemented"; return "" }
 
 // SignatureType differentiates STH signatures from SCT signatures, see section 3.2.
 //
@@ -105,16 +79,7 @@ const (
 	TreeHashSignatureType             SignatureType = 1
 )
 
-func (st SignatureType) String() string {
-	switch st {
-	case CertificateTimestampSignatureType:
-		return "CertificateTimestamp"
-	case TreeHashSignatureType:
-		return "TreeHash"
-	default:
-		return fmt.Sprintf("UnknownSignatureType(%d)", st)
-	}
-}
+func (st SignatureType) String() string { _ = "STUB: not implemented"; return "" }
 
 // ASN1Cert type for holding the raw DER bytes of an ASN.1 Certificate
 // (section 3.1).
@@ -158,47 +123,16 @@ type DigitallySigned tls.DigitallySigned
 
 // FromBase64String populates the DigitallySigned structure from the base64 data passed in.
 // Returns an error if the base64 data is invalid.
-func (d *DigitallySigned) FromBase64String(b64 string) error {
-	raw, err := base64.StdEncoding.DecodeString(b64)
-	if err != nil {
-		return fmt.Errorf("failed to unbase64 DigitallySigned: %v", err)
-	}
-	var ds tls.DigitallySigned
-	if rest, err := tls.Unmarshal(raw, &ds); err != nil {
-		return fmt.Errorf("failed to unmarshal DigitallySigned: %v", err)
-	} else if len(rest) > 0 {
-		return fmt.Errorf("trailing data (%d bytes) after DigitallySigned", len(rest))
-	}
-	*d = DigitallySigned(ds)
-	return nil
-}
+func (d *DigitallySigned) FromBase64String(b64 string) error { _ = "STUB: not implemented"; return nil }
 
 // Base64String returns the base64 representation of the DigitallySigned struct.
-func (d DigitallySigned) Base64String() (string, error) {
-	b, err := tls.Marshal(d)
-	if err != nil {
-		return "", err
-	}
-	return base64.StdEncoding.EncodeToString(b), nil
-}
+func (d DigitallySigned) Base64String() (string, error) { _ = "STUB: not implemented"; return "", nil }
 
 // MarshalJSON implements the json.Marshaller interface.
-func (d DigitallySigned) MarshalJSON() ([]byte, error) {
-	b64, err := d.Base64String()
-	if err != nil {
-		return []byte{}, err
-	}
-	return []byte(`"` + b64 + `"`), nil
-}
+func (d DigitallySigned) MarshalJSON() ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
-func (d *DigitallySigned) UnmarshalJSON(b []byte) error {
-	var content string
-	if err := json.Unmarshal(b, &content); err != nil {
-		return fmt.Errorf("failed to unmarshal DigitallySigned: %v", err)
-	}
-	return d.FromBase64String(content)
-}
+func (d *DigitallySigned) UnmarshalJSON(b []byte) error { _ = "STUB: not implemented"; return nil }
 
 // RawLogEntry represents the (TLS-parsed) contents of an entry in a CT log.
 type RawLogEntry struct {
@@ -272,36 +206,16 @@ type JSONDataEntry struct {
 type SHA256Hash [sha256.Size]byte
 
 // FromBase64String populates the SHA256 struct with the contents of the base64 data passed in.
-func (s *SHA256Hash) FromBase64String(b64 string) error {
-	bs, err := base64.StdEncoding.DecodeString(b64)
-	if err != nil {
-		return fmt.Errorf("failed to unbase64 LogID: %v", err)
-	}
-	if len(bs) != sha256.Size {
-		return fmt.Errorf("invalid SHA256 length, expected 32 but got %d", len(bs))
-	}
-	copy(s[:], bs)
-	return nil
-}
+func (s *SHA256Hash) FromBase64String(b64 string) error { _ = "STUB: not implemented"; return nil }
 
 // Base64String returns the base64 representation of this SHA256Hash.
-func (s SHA256Hash) Base64String() string {
-	return base64.StdEncoding.EncodeToString(s[:])
-}
+func (s SHA256Hash) Base64String() string { _ = "STUB: not implemented"; return "" }
 
 // MarshalJSON implements the json.Marshaller interface for SHA256Hash.
-func (s SHA256Hash) MarshalJSON() ([]byte, error) {
-	return []byte(`"` + s.Base64String() + `"`), nil
-}
+func (s SHA256Hash) MarshalJSON() ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // UnmarshalJSON implements the json.Unmarshaller interface.
-func (s *SHA256Hash) UnmarshalJSON(b []byte) error {
-	var content string
-	if err := json.Unmarshal(b, &content); err != nil {
-		return fmt.Errorf("failed to unmarshal SHA256Hash: %v", err)
-	}
-	return s.FromBase64String(content)
-}
+func (s *SHA256Hash) UnmarshalJSON(b []byte) error { _ = "STUB: not implemented"; return nil }
 
 // SignedTreeHead represents the structure returned by the get-sth CT method
 // after base64 decoding; see sections 3.5 and 4.3.
@@ -314,22 +228,10 @@ type SignedTreeHead struct {
 	LogID             SHA256Hash      `json:"log_id"`              // The SHA256 hash of the log's public key
 }
 
-func (s SignedTreeHead) String() string {
-	sigStr, err := s.TreeHeadSignature.Base64String()
-	if err != nil {
-		sigStr = tls.DigitallySigned(s.TreeHeadSignature).String()
-	}
+func (s SignedTreeHead) String() string { _ = "STUB: not implemented"; return "" }
 
-	// If the LogID field in the SignedTreeHead is empty, don't include it in
-	// the string.
-	var logIDStr string
-	if id, empty := s.LogID, (SHA256Hash{}); id != empty {
-		logIDStr = fmt.Sprintf("LogID:%s, ", id.Base64String())
-	}
-
-	return fmt.Sprintf("{%sTreeSize:%d, Timestamp:%d, SHA256RootHash:%q, TreeHeadSignature:%q}",
-		logIDStr, s.TreeSize, s.Timestamp, s.SHA256RootHash.Base64String(), sigStr)
-}
+// If the LogID field in the SignedTreeHead is empty, don't include it in
+// the string.
 
 // TreeHeadSignature holds the data over which the signature in an STH is
 // generated; see section 3.5
@@ -365,13 +267,7 @@ type CertificateTimestamp struct {
 	Extensions    CTExtensions   `tls:"minlen:0,maxlen:65535"`
 }
 
-func (s SignedCertificateTimestamp) String() string {
-	return fmt.Sprintf("{Version:%d LogId:%s Timestamp:%d Extensions:'%s' Signature:%v}", s.SCTVersion,
-		base64.StdEncoding.EncodeToString(s.LogID.KeyID[:]),
-		s.Timestamp,
-		s.Extensions,
-		s.Signature)
-}
+func (s SignedCertificateTimestamp) String() string { _ = "STUB: not implemented"; return "" }
 
 // TimestampedEntry is part of the MerkleTreeLeaf structure; see section 3.4.
 type TimestampedEntry struct {
@@ -407,10 +303,8 @@ type Precertificate struct {
 // X509Certificate returns the X.509 Certificate contained within the
 // MerkleTreeLeaf.
 func (m *MerkleTreeLeaf) X509Certificate() (*x509.Certificate, error) {
-	if m.TimestampedEntry.EntryType != X509LogEntryType {
-		return nil, fmt.Errorf("cannot call X509Certificate on a MerkleTreeLeaf that is not an X509 entry")
-	}
-	return x509.ParseCertificate(m.TimestampedEntry.X509Entry.Data)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // Precertificate returns the X.509 Precertificate contained within the MerkleTreeLeaf.
@@ -420,10 +314,8 @@ func (m *MerkleTreeLeaf) X509Certificate() (*x509.Certificate, error) {
 // (i.e. it does not include the poison extension and any changes to reflect the
 // final certificate's issuer have been made; see x509.BuildPrecertTBS).
 func (m *MerkleTreeLeaf) Precertificate() (*x509.Certificate, error) {
-	if m.TimestampedEntry.EntryType != PrecertLogEntryType {
-		return nil, fmt.Errorf("cannot call Precertificate on a MerkleTreeLeaf that is not a precert entry")
-	}
-	return x509.ParseTBSCertificate(m.TimestampedEntry.PrecertEntry.TBSCertificate)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // APIEndpoint is a string that represents one of the Certificate Transparency
@@ -482,31 +374,8 @@ type AddChainResponse struct {
 // ToSignedCertificateTimestamp creates a SignedCertificateTimestamp from the
 // AddChainResponse.
 func (r *AddChainResponse) ToSignedCertificateTimestamp() (*SignedCertificateTimestamp, error) {
-	sct := SignedCertificateTimestamp{
-		SCTVersion: r.SCTVersion,
-		Timestamp:  r.Timestamp,
-	}
-
-	if len(r.ID) != sha256.Size {
-		return nil, fmt.Errorf("id is invalid length, expected %d got %d", sha256.Size, len(r.ID))
-	}
-	copy(sct.LogID.KeyID[:], r.ID)
-
-	exts, err := base64.StdEncoding.DecodeString(r.Extensions)
-	if err != nil {
-		return nil, fmt.Errorf("invalid base64 data in Extensions (%q): %v", r.Extensions, err)
-	}
-	sct.Extensions = CTExtensions(exts)
-
-	var ds DigitallySigned
-	if rest, err := tls.Unmarshal(r.Signature, &ds); err != nil {
-		return nil, fmt.Errorf("tls.Unmarshal(): %s", err)
-	} else if len(rest) > 0 {
-		return nil, fmt.Errorf("trailing data (%d bytes) after DigitallySigned", len(rest))
-	}
-	sct.Signature = ds
-
-	return &sct, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // AddJSONRequest represents the JSON request body sent to the add-json POST method.
@@ -526,25 +395,8 @@ type GetSTHResponse struct {
 
 // ToSignedTreeHead creates a SignedTreeHead from the GetSTHResponse.
 func (r *GetSTHResponse) ToSignedTreeHead() (*SignedTreeHead, error) {
-	sth := SignedTreeHead{
-		TreeSize:  r.TreeSize,
-		Timestamp: r.Timestamp,
-	}
-
-	if len(r.SHA256RootHash) != sha256.Size {
-		return nil, fmt.Errorf("sha256_root_hash is invalid length, expected %d got %d", sha256.Size, len(r.SHA256RootHash))
-	}
-	copy(sth.SHA256RootHash[:], r.SHA256RootHash)
-
-	var ds DigitallySigned
-	if rest, err := tls.Unmarshal(r.TreeHeadSignature, &ds); err != nil {
-		return nil, fmt.Errorf("tls.Unmarshal(): %s", err)
-	} else if len(rest) > 0 {
-		return nil, fmt.Errorf("trailing data (%d bytes) after DigitallySigned", len(rest))
-	}
-	sth.TreeHeadSignature = ds
-
-	return &sth, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // GetSTHConsistencyResponse represents the JSON response to the get-sth-consistency

@@ -10,10 +10,9 @@ package x509
 // Possible certificate files; stop after finding one.
 var certFiles = []string{}
 
-func loadSystemRoots() (*CertPool, error) {
-	return NewCertPool(), nil
-}
+func loadSystemRoots() (*CertPool, error) { _ = "STUB: not implemented"; return nil, nil }
 
 func (c *Certificate) systemVerify(opts *VerifyOptions) (chains [][]*Certificate, err error) {
+	_ = "STUB: not implemented"
 	return nil, nil
 }

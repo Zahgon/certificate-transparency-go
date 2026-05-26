@@ -13,6 +13,4 @@ import "unsafe"
 // syscall.CertChainPolicyPara was of type uintptr.  See:
 //   https://github.com/golang/go/commit/4869ec00e87ef
 
-func convertToPolicyParaType(p unsafe.Pointer) uintptr {
-	return uintptr(p)
-}
+func convertToPolicyParaType(p unsafe.Pointer) uintptr { _ = "STUB: not implemented"; return 0 }

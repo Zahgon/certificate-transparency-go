@@ -16,15 +16,10 @@
 package ctutil
 
 import (
-	"bytes"
 	"crypto"
 	"crypto/sha256"
-	"encoding/base64"
-	"errors"
-	"fmt"
 
 	ct "github.com/google/certificate-transparency-go"
-	"github.com/google/certificate-transparency-go/tls"
 	"github.com/google/certificate-transparency-go/x509"
 )
 
@@ -34,11 +29,8 @@ var emptyHash = [sha256.Size]byte{}
 // The base64-encoded leaf hash returned by B64LeafHash can be used with the
 // get-proof-by-hash API endpoint of Certificate Transparency Logs.
 func LeafHashB64(chain []*x509.Certificate, sct *ct.SignedCertificateTimestamp, embedded bool) (string, error) {
-	hash, err := LeafHash(chain, sct, embedded)
-	if err != nil {
-		return "", err
-	}
-	return base64.StdEncoding.EncodeToString(hash[:]), nil
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 // LeafHash calculates the leaf hash of the certificate or precertificate at
@@ -74,11 +66,8 @@ func LeafHashB64(chain []*x509.Certificate, sct *ct.SignedCertificateTimestamp, 
 // chain.  It simply calculates what the leaf hash would be for the given
 // (pre)certificate-SCT pair.
 func LeafHash(chain []*x509.Certificate, sct *ct.SignedCertificateTimestamp, embedded bool) ([sha256.Size]byte, error) {
-	leaf, err := createLeaf(chain, sct, embedded)
-	if err != nil {
-		return emptyHash, err
-	}
-	return ct.LeafHashForLeaf(leaf)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // VerifySCT takes the public key of a Certificate Transparency Log, a
@@ -108,12 +97,8 @@ func LeafHash(chain []*x509.Certificate, sct *ct.SignedCertificateTimestamp, emb
 //     certificate must also be provided in chain.  The certificate containing
 //     the embedded SCT should be at chain[0], and its issuer at chain[1].
 func VerifySCT(pubKey crypto.PublicKey, chain []*x509.Certificate, sct *ct.SignedCertificateTimestamp, embedded bool) error {
-	s, err := ct.NewSignatureVerifier(pubKey)
-	if err != nil {
-		return fmt.Errorf("error creating signature verifier: %s", err)
-	}
-
-	return VerifySCTWithVerifier(s, chain, sct, embedded)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // VerifySCTWithVerifier takes a ct.SignatureVerifier, a certificate chain, and
@@ -143,69 +128,18 @@ func VerifySCT(pubKey crypto.PublicKey, chain []*x509.Certificate, sct *ct.Signe
 //     certificate must also be provided in chain.  The certificate containing
 //     the embedded SCT should be at chain[0], and its issuer at chain[1].
 func VerifySCTWithVerifier(sv *ct.SignatureVerifier, chain []*x509.Certificate, sct *ct.SignedCertificateTimestamp, embedded bool) error {
-	if sv == nil {
-		return errors.New("ct.SignatureVerifier is nil")
-	}
-
-	leaf, err := createLeaf(chain, sct, embedded)
-	if err != nil {
-		return err
-	}
-
-	return sv.VerifySCTSignature(*sct, ct.LogEntry{Leaf: *leaf})
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func createLeaf(chain []*x509.Certificate, sct *ct.SignedCertificateTimestamp, embedded bool) (*ct.MerkleTreeLeaf, error) {
-	if len(chain) == 0 {
-		return nil, errors.New("chain is empty")
-	}
-	if sct == nil {
-		return nil, errors.New("sct is nil")
-	}
-
-	if embedded {
-		sctPresent, err := ContainsSCT(chain[0], sct)
-		if err != nil {
-			return nil, fmt.Errorf("error checking for SCT in leaf certificate: %s", err)
-		}
-		if !sctPresent {
-			return nil, errors.New("SCT provided is not embedded within leaf certificate")
-		}
-	}
-
-	certType := ct.X509LogEntryType
-	if chain[0].IsPrecertificate() || embedded {
-		certType = ct.PrecertLogEntryType
-	}
-
-	var leaf *ct.MerkleTreeLeaf
-	var err error
-	if embedded {
-		leaf, err = ct.MerkleTreeLeafForEmbeddedSCT(chain, sct.Timestamp)
-	} else {
-		leaf, err = ct.MerkleTreeLeafFromChain(chain, certType, sct.Timestamp)
-	}
-	if err != nil {
-		return nil, fmt.Errorf("error creating MerkleTreeLeaf: %s", err)
-	}
-	return leaf, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // ContainsSCT checks to see whether the given SCT is embedded within the given
 // certificate.
 func ContainsSCT(cert *x509.Certificate, sct *ct.SignedCertificateTimestamp) (bool, error) {
-	if cert == nil || sct == nil {
-		return false, nil
-	}
-
-	sctBytes, err := tls.Marshal(*sct)
-	if err != nil {
-		return false, fmt.Errorf("error tls.Marshalling SCT: %s", err)
-	}
-	for _, s := range cert.SCTList.SCTList {
-		if bytes.Equal(sctBytes, s.Val) {
-			return true, nil
-		}
-	}
+	_ = "STUB: not implemented"
 	return false, nil
 }

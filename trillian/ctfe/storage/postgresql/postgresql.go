@@ -18,12 +18,8 @@ package postgresql
 import (
 	"context"
 	"database/sql"
-	"errors"
-	"strings"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
-
-	"k8s.io/klog/v2"
 )
 
 const (
@@ -38,54 +34,27 @@ type IssuanceChainStorage struct {
 
 // NewIssuanceChainStorage takes the database connection string as the input and return the IssuanceChainStorage.
 func NewIssuanceChainStorage(_ context.Context, dbConn string) *IssuanceChainStorage {
-	db, err := open(dbConn)
-	if err != nil {
-		klog.Exitf("failed to open database: %v", err)
-	}
-
-	return &IssuanceChainStorage{
-		db: db,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // FindByKey returns the key-value pair of issuance chain by the key.
 func (s *IssuanceChainStorage) FindByKey(ctx context.Context, key []byte) ([]byte, error) {
-	row := s.db.QueryRowContext(ctx, selectIssuanceChainByKeySQL, key)
-	if err := row.Err(); err != nil {
-		return nil, err
-	}
-
-	var chain []byte
-	if err := row.Scan(&chain); err != nil {
-		return nil, err
-	}
-
-	return chain, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // Add inserts the key-value pair of issuance chain.
 func (s *IssuanceChainStorage) Add(ctx context.Context, key []byte, chain []byte) error {
-	_, err := s.db.ExecContext(ctx, insertIssuanceChainSQL, key, chain)
-	return err
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // open takes the data source name and returns the sql.DB object.
 func open(dataSourceName string) (*sql.DB, error) {
+	_ = "STUB: not implemented"
 	// Verify data source name format.
-	conn := strings.Split(dataSourceName, "://")
-	if len(conn) != 2 {
-		return nil, errors.New("could not parse PostgreSQL data source name")
-	}
-	if conn[0] != "postgresql" && conn[0] != "postgres" {
-		return nil, errors.New("expect data source name to start with postgresql or postgres")
-	}
-
-	db, err := sql.Open("pgx", dataSourceName)
-	if err != nil {
-		// Don't log data source name as it could contain credentials.
-		klog.Errorf("could not open PostgreSQL database, check config: %s", err)
-		return nil, err
-	}
-
-	return db, nil
+	return nil, nil
 }
+
+// Don't log data source name as it could contain credentials.

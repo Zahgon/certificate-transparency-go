@@ -25,12 +25,8 @@ import (
 	"flag"
 	"fmt"
 	"net/http"
-	"os"
-	"os/signal"
-	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/google/certificate-transparency-go/trillian/ctfe"
@@ -43,13 +39,10 @@ import (
 	"github.com/google/trillian/crypto/keys/pkcs11"
 	"github.com/google/trillian/crypto/keyspb"
 	"github.com/google/trillian/monitoring/opencensus"
-	"github.com/google/trillian/monitoring/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/rs/cors"
-	"github.com/tomasen/realip"
 	clientv3 "go.etcd.io/etcd/client/v3"
 	"go.etcd.io/etcd/client/v3/naming/endpoints"
-	"golang.org/x/time/rate"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/resolver"
@@ -401,85 +394,22 @@ func main() {
 // awaitSignal waits for standard termination signals, then runs the given
 // function; it should be run as a separate goroutine.
 func awaitSignal(doneFn func()) {
+	_ = "STUB: not implemented"
 	// Arrange notification for the standard set of signals used to terminate a server
-	sigs := make(chan os.Signal, 1)
-	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM)
-
-	// Now block main and wait for a signal
-	sig := <-sigs
-	klog.Warningf("Signal received: %v", sig)
-	klog.Flush()
-
-	doneFn()
+	return
 }
+
+// Now block main and wait for a signal
 
 func setupAndRegister(ctx context.Context, client trillian.TrillianLogClient, deadline time.Duration, cfg *configpb.LogConfig, mux *http.ServeMux, globalHandlerPrefix string, maskInternalErrors bool, cacheType cache.Type, cacheOption cache.Option) (*ctfe.Instance, error) {
-	vCfg, err := ctfe.ValidateLogConfig(cfg)
-	if err != nil {
-		return nil, err
-	}
-
-	opts := ctfe.InstanceOptions{
-		Validated:          vCfg,
-		Client:             client,
-		Deadline:           deadline,
-		MetricFactory:      prometheus.MetricFactory{},
-		RequestLog:         new(ctfe.DefaultRequestLog),
-		MaskInternalErrors: maskInternalErrors,
-		CacheType:          cacheType,
-		CacheOption:        cacheOption,
-	}
-	if *quotaRemote {
-		klog.Info("Enabling quota for requesting IP")
-		opts.RemoteQuotaUser = func(r *http.Request) string {
-			var remoteUser = realip.FromRequest(r)
-			if len(remoteUser) == 0 {
-				return unknownRemoteUser
-			}
-			return remoteUser
-		}
-	}
-	if *quotaIntermediate {
-		klog.Info("Enabling quota for intermediate certificates")
-		opts.CertificateQuotaUser = ctfe.QuotaUserForCert
-	}
-	if *nonFreshSubmissionLimit != "" {
-		if s := strings.SplitN(*nonFreshSubmissionLimit, "/", 2); len(s) != 2 {
-			return nil, fmt.Errorf("could not parse non-fresh submission rate limit [%s]", *nonFreshSubmissionLimit)
-		} else if s0, err := strconv.Atoi(s[0]); err != nil {
-			return nil, fmt.Errorf("could not parse non-fresh submission rate limit quantity ['%s' of '%s']", s[0], *nonFreshSubmissionLimit)
-		} else if s1, err := time.ParseDuration(s[1]); err != nil {
-			return nil, fmt.Errorf("could not parse non-fresh submission rate limit duration ['%s' of '%s']", s[1], *nonFreshSubmissionLimit)
-		} else {
-			opts.FreshSubmissionMaxAge = *nonFreshSubmissionAge
-			opts.NonFreshSubmissionLimiter = rate.NewLimiter(rate.Every(s1/time.Duration(s0)), *nonFreshSubmissionBurst)
-			klog.Infof("Enabling rate limiting at %f req/sec for non-fresh submissions", opts.NonFreshSubmissionLimiter.Limit())
-		}
-	}
-
-	// Full handler pattern will be of the form "/logs/yyz/ct/v1/add-chain", where "/logs" is the
-	// HandlerPrefix and "yyz" is the c.Prefix for this particular log. Use the default
-	// HandlerPrefix unless the log config overrides it. The custom prefix in
-	// the log configuration intended for use in migration scenarios where logs
-	// have an existing URL path that differs from the global one. For example
-	// if all new logs are served on "/logs/log/..." and a previously existing
-	// log is at "/log/..." this is now supported.
-	lhp := globalHandlerPrefix
-	if ohPrefix := cfg.OverrideHandlerPrefix; len(ohPrefix) > 0 {
-		klog.Infof("Log with prefix: %s is using a custom HandlerPrefix: %s", cfg.Prefix, ohPrefix)
-		lhp = "/" + strings.Trim(ohPrefix, "/")
-	}
-	inst, err := ctfe.SetUpInstance(ctx, opts)
-	if err != nil {
-		return nil, err
-	}
-	for path, handler := range inst.Handlers {
-		if strings.HasSuffix(path, "/add-chain") || strings.HasSuffix(path, "/add-pre-chain") {
-			klog.Infof("Applying MaxBytesHandler to %s with limit %d bytes", lhp+path, *maxCertChainSize)
-			mux.Handle(lhp+path, http.MaxBytesHandler(handler, *maxCertChainSize))
-		} else {
-			mux.Handle(lhp+path, handler)
-		}
-	}
-	return inst, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Full handler pattern will be of the form "/logs/yyz/ct/v1/add-chain", where "/logs" is the
+// HandlerPrefix and "yyz" is the c.Prefix for this particular log. Use the default
+// HandlerPrefix unless the log config overrides it. The custom prefix in
+// the log configuration intended for use in migration scenarios where logs
+// have an existing URL path that differs from the global one. For example
+// if all new logs are served on "/logs/log/..." and a previously existing
+// log is at "/log/..." this is now supported.

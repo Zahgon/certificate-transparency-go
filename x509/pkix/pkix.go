@@ -7,8 +7,6 @@
 package pkix
 
 import (
-	"encoding/hex"
-	"fmt"
 	"math/big"
 	"time"
 
@@ -39,60 +37,9 @@ var attributeTypeNames = map[string]string{
 
 // String returns a string representation of the sequence r,
 // roughly following the RFC 2253 Distinguished Names syntax.
-func (r RDNSequence) String() string {
-	s := ""
-	for i := 0; i < len(r); i++ {
-		rdn := r[len(r)-1-i]
-		if i > 0 {
-			s += ","
-		}
-		for j, tv := range rdn {
-			if j > 0 {
-				s += "+"
-			}
+func (r RDNSequence) String() string { _ = "STUB: not implemented"; return "" }
 
-			oidString := tv.Type.String()
-			typeName, ok := attributeTypeNames[oidString]
-			if !ok {
-				derBytes, err := asn1.Marshal(tv.Value)
-				if err == nil {
-					s += oidString + "=#" + hex.EncodeToString(derBytes)
-					continue // No value escaping necessary.
-				}
-
-				typeName = oidString
-			}
-
-			valueString := fmt.Sprint(tv.Value)
-			escaped := make([]rune, 0, len(valueString))
-
-			for k, c := range valueString {
-				escape := false
-
-				switch c {
-				case ',', '+', '"', '\\', '<', '>', ';':
-					escape = true
-
-				case ' ':
-					escape = k == 0 || k == len(valueString)-1
-
-				case '#':
-					escape = k == 0
-				}
-
-				if escape {
-					escaped = append(escaped, '\\', c)
-				} else {
-					escaped = append(escaped, c)
-				}
-			}
-
-			s += typeName + "=" + string(escaped)
-		}
-	}
-
-	return s
-}
+// No value escaping necessary.
 
 type RelativeDistinguishedNameSET []AttributeTypeAndValue
 
@@ -132,45 +79,7 @@ type Name struct {
 	ExtraNames []AttributeTypeAndValue
 }
 
-func (n *Name) FillFromRDNSequence(rdns *RDNSequence) {
-	for _, rdn := range *rdns {
-		if len(rdn) == 0 {
-			continue
-		}
-
-		for _, atv := range rdn {
-			n.Names = append(n.Names, atv)
-			value, ok := atv.Value.(string)
-			if !ok {
-				continue
-			}
-
-			t := atv.Type
-			if len(t) == 4 && t[0] == OIDAttribute[0] && t[1] == OIDAttribute[1] && t[2] == OIDAttribute[2] {
-				switch t[3] {
-				case OIDCommonName[3]:
-					n.CommonName = value
-				case OIDSerialNumber[3]:
-					n.SerialNumber = value
-				case OIDCountry[3]:
-					n.Country = append(n.Country, value)
-				case OIDLocality[3]:
-					n.Locality = append(n.Locality, value)
-				case OIDProvince[3]:
-					n.Province = append(n.Province, value)
-				case OIDStreetAddress[3]:
-					n.StreetAddress = append(n.StreetAddress, value)
-				case OIDOrganization[3]:
-					n.Organization = append(n.Organization, value)
-				case OIDOrganizationalUnit[3]:
-					n.OrganizationalUnit = append(n.OrganizationalUnit, value)
-				case OIDPostalCode[3]:
-					n.PostalCode = append(n.PostalCode, value)
-				}
-			}
-		}
-	}
-}
+func (n *Name) FillFromRDNSequence(rdns *RDNSequence) { _ = "STUB: not implemented"; return }
 
 var (
 	OIDAttribute          = asn1.ObjectIdentifier{2, 5, 4}
@@ -199,54 +108,23 @@ var (
 // attributeTypeAndValue for each of the given values. See RFC 5280, A.1, and
 // search for AttributeTypeAndValue.
 func (n Name) appendRDNs(in RDNSequence, values []string, oid asn1.ObjectIdentifier) RDNSequence {
-	if len(values) == 0 || oidInAttributeTypeAndValue(oid, n.ExtraNames) {
-		return in
-	}
-
-	s := make([]AttributeTypeAndValue, len(values))
-	for i, value := range values {
-		s[i].Type = oid
-		s[i].Value = value
-	}
-
-	return append(in, s)
+	_ = "STUB: not implemented"
+	return *new(RDNSequence)
 }
 
 func (n Name) ToRDNSequence() (ret RDNSequence) {
-	ret = n.appendRDNs(ret, n.Country, OIDCountry)
-	ret = n.appendRDNs(ret, n.Province, OIDProvince)
-	ret = n.appendRDNs(ret, n.Locality, OIDLocality)
-	ret = n.appendRDNs(ret, n.StreetAddress, OIDStreetAddress)
-	ret = n.appendRDNs(ret, n.PostalCode, OIDPostalCode)
-	ret = n.appendRDNs(ret, n.Organization, OIDOrganization)
-	ret = n.appendRDNs(ret, n.OrganizationalUnit, OIDOrganizationalUnit)
-	if len(n.CommonName) > 0 {
-		ret = n.appendRDNs(ret, []string{n.CommonName}, OIDCommonName)
-	}
-	if len(n.SerialNumber) > 0 {
-		ret = n.appendRDNs(ret, []string{n.SerialNumber}, OIDSerialNumber)
-	}
-	for _, atv := range n.ExtraNames {
-		ret = append(ret, []AttributeTypeAndValue{atv})
-	}
-
-	return ret
+	_ = "STUB: not implemented"
+	return *new(RDNSequence)
 }
 
 // String returns the string form of n, roughly following
 // the RFC 2253 Distinguished Names syntax.
-func (n Name) String() string {
-	return n.ToRDNSequence().String()
-}
+func (n Name) String() string { _ = "STUB: not implemented"; return "" }
 
 // oidInAttributeTypeAndValue reports whether a type with the given OID exists
 // in atv.
 func oidInAttributeTypeAndValue(oid asn1.ObjectIdentifier, atv []AttributeTypeAndValue) bool {
-	for _, a := range atv {
-		if a.Type.Equal(oid) {
-			return true
-		}
-	}
+	_ = "STUB: not implemented"
 	return false
 }
 
@@ -261,7 +139,8 @@ type CertificateList struct {
 
 // HasExpired reports whether certList should have been updated by now.
 func (certList *CertificateList) HasExpired(now time.Time) bool {
-	return !now.Before(certList.TBSCertList.NextUpdate)
+	_ = "STUB: not implemented"
+	return false
 }
 
 // TBSCertificateList represents the ASN.1 structure TBSCertList. See RFC

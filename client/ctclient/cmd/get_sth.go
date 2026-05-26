@@ -18,7 +18,6 @@ import (
 	"context"
 	"fmt"
 
-	ct "github.com/google/certificate-transparency-go"
 	"github.com/spf13/cobra"
 )
 
@@ -35,14 +34,6 @@ func init() {
 }
 
 // runGetSTH runs the get-sth command.
-func runGetSTH(ctx context.Context) {
-	logClient := connect(ctx)
-	sth, err := logClient.GetSTH(ctx)
-	if err != nil {
-		exitWithDetails(err)
-	}
-	// Display the STH.
-	when := ct.TimestampToTime(sth.Timestamp)
-	fmt.Printf("%v (timestamp %d): Got STH for %v log (size=%d) at %v, hash %x\n", when, sth.Timestamp, sth.Version, sth.TreeSize, logClient.BaseURI(), sth.SHA256RootHash)
-	fmt.Printf("%v\n", signatureToString(&sth.TreeHeadSignature))
-}
+func runGetSTH(ctx context.Context) { _ = "STUB: not implemented"; return }
+
+// Display the STH.

@@ -17,5 +17,6 @@ import (
 //   https://github.com/golang/go/commit/4869ec00e87ef
 
 func convertToPolicyParaType(p unsafe.Pointer) syscall.Pointer {
-	return (syscall.Pointer)(p)
+	_ = "STUB: not implemented"
+	return *new(syscall.Pointer)
 }

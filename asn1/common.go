@@ -6,8 +6,6 @@ package asn1
 
 import (
 	"reflect"
-	"strconv"
-	"strings"
 )
 
 // ASN.1 objects have metadata preceding them:
@@ -94,94 +92,13 @@ type fieldParameters struct {
 // parseFieldParameters will parse it into a fieldParameters structure,
 // ignoring unknown parts of the string.
 func parseFieldParameters(str string) (ret fieldParameters) {
-	for _, part := range strings.Split(str, ",") {
-		switch {
-		case part == "optional":
-			ret.optional = true
-		case part == "explicit":
-			ret.explicit = true
-			if ret.tag == nil {
-				ret.tag = new(int)
-			}
-		case part == "generalized":
-			ret.timeType = TagGeneralizedTime
-		case part == "utc":
-			ret.timeType = TagUTCTime
-		case part == "ia5":
-			ret.stringType = TagIA5String
-		case part == "printable":
-			ret.stringType = TagPrintableString
-		case part == "numeric":
-			ret.stringType = TagNumericString
-		case part == "utf8":
-			ret.stringType = TagUTF8String
-		case strings.HasPrefix(part, "default:"):
-			i, err := strconv.ParseInt(part[8:], 10, 64)
-			if err == nil {
-				ret.defaultValue = new(int64)
-				*ret.defaultValue = i
-			}
-		case strings.HasPrefix(part, "tag:"):
-			i, err := strconv.Atoi(part[4:])
-			if err == nil {
-				ret.tag = new(int)
-				*ret.tag = i
-			}
-		case part == "set":
-			ret.set = true
-		case part == "application":
-			ret.application = true
-			if ret.tag == nil {
-				ret.tag = new(int)
-			}
-		case part == "private":
-			ret.private = true
-			if ret.tag == nil {
-				ret.tag = new(int)
-			}
-		case part == "omitempty":
-			ret.omitEmpty = true
-		case part == "lax":
-			ret.lax = true
-		}
-	}
-	return
+	_ = "STUB: not implemented"
+	return *new(fieldParameters)
 }
 
 // Given a reflected Go type, getUniversalType returns the default tag number
 // and expected compound flag.
 func getUniversalType(t reflect.Type) (matchAny bool, tagNumber int, isCompound, ok bool) {
-	switch t {
-	case rawValueType:
-		return true, -1, false, true
-	case objectIdentifierType:
-		return false, TagOID, false, true
-	case bitStringType:
-		return false, TagBitString, false, true
-	case timeType:
-		return false, TagUTCTime, false, true
-	case enumeratedType:
-		return false, TagEnum, false, true
-	case bigIntType:
-		return false, TagInteger, false, true
-	}
-	switch t.Kind() {
-	case reflect.Bool:
-		return false, TagBoolean, false, true
-	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		return false, TagInteger, false, true
-	case reflect.Struct:
-		return false, TagSequence, true, true
-	case reflect.Slice:
-		if t.Elem().Kind() == reflect.Uint8 {
-			return false, TagOctetString, false, true
-		}
-		if strings.HasSuffix(t.Name(), "SET") {
-			return false, TagSet, true, true
-		}
-		return false, TagSequence, true, true
-	case reflect.String:
-		return false, TagPrintableString, false, true
-	}
+	_ = "STUB: not implemented"
 	return false, 0, false, false
 }

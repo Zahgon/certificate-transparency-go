@@ -18,11 +18,7 @@ package main
 
 import (
 	"flag"
-	"fmt"
-	"io"
-	"net/http"
 	"os"
-	"time"
 
 	"github.com/google/certificate-transparency-go/x509"
 	"github.com/google/certificate-transparency-go/x509util"
@@ -79,123 +75,25 @@ func main() {
 }
 
 func processCRLArg(arg string, caCerts []*x509.Certificate) error {
-	dataList, err := x509util.ReadPossiblePEMURL(arg, "X509 CRL")
-	if err != nil {
-		return err
-	}
-	for _, data := range dataList {
-		if _, err := processCRL(data, caCerts); err != nil {
-			return err
-		}
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
 func processCRL(data []byte, caCerts []*x509.Certificate) (*x509.CertificateList, error) {
-	certList, err := x509.ParseCertificateListDER(data)
-	if certList == nil {
-		return nil, fmt.Errorf("CRL parse error: %v", err)
-	}
-	if err != nil && *strict {
-		return nil, fmt.Errorf("strict CRL parse error: %v", err)
-	}
-	klog.Infof("Processing CRL:\n%s", x509util.CRLToString(certList))
-
-	verified := false
-	if len(caCerts) == 0 {
-		klog.Warningf("Skipping signature validation as no CA certs available")
-		verified = true
-	}
-	var verifyErr error
-	for _, caCert := range caCerts {
-		if err := caCert.CheckCertificateListSignature(certList); err != nil {
-			verifyErr = err
-		} else {
-			klog.Infof("CRL signature verified against CA cert %q", x509util.NameToString(caCert.Subject))
-			verifyErr = nil
-			verified = true
-			break
-		}
-	}
-	if !verified {
-		return nil, fmt.Errorf("verification error: %v", verifyErr)
-	}
-	return certList, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func processCertArg(filename string, caCerts []*x509.Certificate) error {
-	dataList, err := x509util.ReadPossiblePEMFile(filename, "CERTIFICATE")
-	if err != nil {
-		return err
-	}
-	if len(dataList) == 0 {
-		return fmt.Errorf("no certs found in %s", filename)
-	}
-
-	if len(caCerts) == 0 {
-		// No user-provided CA certs, so use any later entries in the file as possible issuers.
-		for i := 1; i < len(dataList); i++ {
-			issuer, err := x509.ParseCertificate(dataList[i])
-			if err != nil {
-				klog.Warningf("Failed to parse [%d] in chain: %v", i, err)
-				continue
-			}
-			klog.Infof("Treating cert [%d] with subject %q as potential issuer", i, x509util.NameToString(issuer.Subject))
-			caCerts = append(caCerts, issuer)
-		}
-	}
-	return processCert(dataList[0], caCerts)
-}
-
-func processCert(data []byte, caCerts []*x509.Certificate) error {
-	client := &http.Client{}
-
-	cert, err := x509.ParseCertificate(data)
-	if err != nil {
-		return fmt.Errorf("certificate parse error: %v", err)
-	}
-	issuer, err := x509util.GetIssuer(cert, client)
-	if err != nil {
-		klog.Warningf("Failed to retrieve issuer for cert: %v", err)
-	}
-	if issuer != nil {
-		klog.Infof("Using issuer %q", x509util.NameToString(issuer.Subject))
-		caCerts = append(caCerts, issuer)
-	}
-	expired := false
-	if time.Now().After(cert.NotAfter) {
-		klog.Errorf("Certificate is expired (since %v)", cert.NotAfter)
-		expired = true
-	}
-	for _, crldp := range cert.CRLDistributionPoints {
-		klog.Infof("Retrieving CRL from %q", crldp)
-		rsp, err := client.Get(crldp)
-		if err != nil || rsp.StatusCode != http.StatusOK {
-			return fmt.Errorf("failed to get CRL from %q: %v", crldp, err)
-		}
-		body, err := io.ReadAll(rsp.Body)
-		if err != nil {
-			return fmt.Errorf("failed to read CRL from %q: %v", crldp, err)
-		}
-		rsp.Body.Close()
-		certList, err := processCRL(body, caCerts)
-		if err != nil {
-			return err
-		}
-		if expired {
-			continue
-		}
-		// Check the CRL for the presence of the original cert.
-		for _, rev := range certList.TBSCertList.RevokedCertificates {
-			if rev.SerialNumber.Cmp(cert.SerialNumber) == 0 {
-				klog.Errorf("%s: certificate with serial number %v revoked at %v", crldp, cert.SerialNumber, rev.RevocationTime)
-				if rev.RevocationReason != x509.Unspecified {
-					klog.Errorf("  revocation reason: %s\v", x509util.RevocationReasonToString(rev.RevocationReason))
-				}
-				break
-			}
-		}
-	}
-
+	_ = "STUB: not implemented"
 	return nil
 }
+
+// No user-provided CA certs, so use any later entries in the file as possible issuers.
+
+func processCert(data []byte, caCerts []*x509.Certificate) error {
+	_ = "STUB: not implemented"
+	return nil
+}
+
+// Check the CRL for the presence of the original cert.

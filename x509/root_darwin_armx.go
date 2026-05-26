@@ -11,11 +11,7 @@
 
 package x509
 
-func loadSystemRoots() (*CertPool, error) {
-	p := NewCertPool()
-	p.AppendCertsFromPEM([]byte(systemRootsPEM))
-	return p, nil
-}
+func loadSystemRoots() (*CertPool, error) { _ = "STUB: not implemented"; return nil, nil }
 
 const systemRootsPEM = `
 -----BEGIN CERTIFICATE-----

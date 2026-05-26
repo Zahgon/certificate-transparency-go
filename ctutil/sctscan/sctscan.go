@@ -109,81 +109,26 @@ type EmbeddedSCTMatcher struct{}
 
 // CertificateMatches identifies certificates in the log that have the SCTList extension.
 func (e EmbeddedSCTMatcher) CertificateMatches(cert *x509.Certificate) bool {
-	return len(cert.SCTList.SCTList) > 0
+	_ = "STUB: not implemented"
+	return false
 }
 
 // PrecertificateMatches identifies those precertificates in the log that are of
 // interest: none.
 func (e EmbeddedSCTMatcher) PrecertificateMatches(*ct.Precertificate) bool {
+	_ = "STUB: not implemented"
+
+	// checkCertWithEmbeddedSCT is the callback that the scanner invokes for each cert found by the matcher.
+	// Here, we only expect to get certificates that have embedded SCT lists.
 	return false
 }
 
-// checkCertWithEmbeddedSCT is the callback that the scanner invokes for each cert found by the matcher.
-// Here, we only expect to get certificates that have embedded SCT lists.
 func checkCertWithEmbeddedSCT(ctx context.Context, logsByKey map[[sha256.Size]byte]*ctutil.LogInfo, checkInclusion bool, rawEntry *ct.RawLogEntry) {
-	entry, err := rawEntry.ToLogEntry()
-	if x509.IsFatal(err) {
-		klog.Errorf("[%d] Internal error: failed to parse cert in entry: %v", rawEntry.Index, err)
-		return
-	}
-
-	leaf := entry.X509Cert
-	if leaf == nil {
-		klog.Errorf("[%d] Internal error: no cert in entry", entry.Index)
-		return
-	}
-	if len(entry.Chain) == 0 {
-		klog.Errorf("[%d] No issuance chain found", entry.Index)
-		return
-	}
-	issuer, err := x509.ParseCertificate(entry.Chain[0].Data)
-	if err != nil {
-		klog.Errorf("[%d] Failed to parse issuer: %v", entry.Index, err)
-	}
-
-	// Build a Merkle leaf that corresponds to the embedded SCTs.  We can use the same
-	// leaf for all of the SCTs, as long as the timestamp field gets updated.
-	merkleLeaf, err := ct.MerkleTreeLeafForEmbeddedSCT([]*x509.Certificate{leaf, issuer}, 0)
-	if err != nil {
-		klog.Errorf("[%d] Failed to build Merkle leaf: %v", entry.Index, err)
-		return
-	}
-
-	for i, sctData := range leaf.SCTList.SCTList {
-		sct, err := x509util.ExtractSCT(&sctData)
-		if err != nil {
-			klog.Errorf("[%d] Failed to deserialize SCT[%d] data: %v", entry.Index, i, err)
-			continue
-		}
-		logInfo := logsByKey[sct.LogID.KeyID]
-		if logInfo == nil {
-			klog.Infof("[%d] SCT[%d] for unknown logID: %x, cannot validate SCT", entry.Index, i, sct.LogID)
-			continue
-		}
-
-		if err := logInfo.VerifySCTSignature(*sct, *merkleLeaf); err != nil {
-			klog.Errorf("[%d] Failed to verify SCT[%d] signature from log %q: %v", entry.Index, i, logInfo.Description, err)
-		} else {
-			klog.V(1).Infof("[%d] Verified SCT[%d] against log %q", entry.Index, i, logInfo.Description)
-		}
-
-		if !checkInclusion {
-			continue
-		}
-
-		if index, err := logInfo.VerifyInclusionLatest(ctx, *merkleLeaf, sct.Timestamp); err != nil {
-			// Inclusion failure may be OK if the SCT is within the Log's MMD
-			sth := logInfo.LastSTH()
-			if sth != nil {
-				delta := time.Duration(sth.Timestamp-sct.Timestamp) * time.Millisecond
-				if delta < logInfo.MMD {
-					klog.Warningf("[%d] Failed to verify SCT[%d] inclusion proof (%v), but Log's MMD has not passed %d -> %d < %v", entry.Index, i, err, sct.Timestamp, sth.Timestamp, logInfo.MMD)
-					continue
-				}
-			}
-			klog.Errorf("[%d] Failed to verify SCT[%d] inclusion proof: %v", entry.Index, i, err)
-		} else {
-			klog.V(1).Infof("[%d] Checked SCT[%d] inclusion against log %q, at index %d", entry.Index, i, logInfo.Description, index)
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
+
+// Build a Merkle leaf that corresponds to the embedded SCTs.  We can use the same
+// leaf for all of the SCTs, as long as the timestamp field gets updated.
+
+// Inclusion failure may be OK if the SCT is within the Log's MMD

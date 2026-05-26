@@ -15,14 +15,8 @@
 package fixchain
 
 import (
-	"fmt"
-	"io"
 	"net/http"
 	"sync"
-	"sync/atomic"
-	"time"
-
-	"k8s.io/klog/v2"
 )
 
 type lockedCache struct {
@@ -30,22 +24,11 @@ type lockedCache struct {
 	sync.RWMutex
 }
 
-func (c *lockedCache) get(str string) ([]byte, bool) {
-	c.RLock()
-	defer c.RUnlock()
-	b, ok := c.m[str]
-	return b, ok
-}
+func (c *lockedCache) get(str string) ([]byte, bool) { _ = "STUB: not implemented"; return nil, false }
 
-func (c *lockedCache) set(str string, b []byte) {
-	c.Lock()
-	defer c.Unlock()
-	c.m[str] = b
-}
+func (c *lockedCache) set(str string, b []byte) { _ = "STUB: not implemented"; return }
 
-func newLockedCache() *lockedCache {
-	return &lockedCache{m: make(map[string][]byte)}
-}
+func newLockedCache() *lockedCache { _ = "STUB: not implemented"; return nil }
 
 type urlCache struct {
 	client *http.Client
@@ -58,51 +41,8 @@ type urlCache struct {
 	readFail  uint32
 }
 
-func (u *urlCache) getURL(url string) ([]byte, error) {
-	r, ok := u.cache.get(url)
-	if ok {
-		atomic.AddUint32(&u.hit, 1)
-		return r, nil
-	}
-	c, err := u.client.Get(url)
-	if err != nil {
-		atomic.AddUint32(&u.errors, 1)
-		return nil, err
-	}
-	defer func() {
-		if err := c.Body.Close(); err != nil {
-			klog.Errorf("Operation to close response body failed: %v", err)
-		}
-	}()
-	// TODO(katjoyce): Add caching of permanent errors.
-	if c.StatusCode != 200 {
-		atomic.AddUint32(&u.badStatus, 1)
-		return nil, fmt.Errorf("can't deal with status %d", c.StatusCode)
-	}
-	r, err = io.ReadAll(c.Body)
-	if err != nil {
-		atomic.AddUint32(&u.readFail, 1)
-		return nil, err
-	}
-	atomic.AddUint32(&u.miss, 1)
-	u.cache.set(url, r)
-	return r, nil
-}
+func (u *urlCache) getURL(url string) ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }
 
-func newURLCache(c *http.Client, logStats bool) *urlCache {
-	u := &urlCache{cache: newLockedCache(), client: c}
+// TODO(katjoyce): Add caching of permanent errors.
 
-	if logStats {
-		t := time.NewTicker(time.Second)
-		go func() {
-			for range t.C {
-				klog.Infof("url cache: %d hits, %d misses, %d errors, "+
-					"%d bad status, %d read fail, %d cached", u.hit,
-					u.miss, u.errors, u.badStatus, u.readFail,
-					len(u.cache.m))
-			}
-		}()
-	}
-
-	return u
-}
+func newURLCache(c *http.Client, logStats bool) *urlCache { _ = "STUB: not implemented"; return nil }

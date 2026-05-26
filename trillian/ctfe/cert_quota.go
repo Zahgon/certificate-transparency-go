@@ -15,11 +15,6 @@
 package ctfe
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
-	"fmt"
-	"strings"
-
 	"github.com/google/certificate-transparency-go/x509"
 )
 
@@ -37,7 +32,4 @@ const CertificateQuotaUserPrefix = "@intermediate"
 //	"CertificateQuotaUserPrefix Subject hex(SHA256(SubjectPublicKeyInfo)[0:5])"
 //
 // See tests for examples.
-func QuotaUserForCert(c *x509.Certificate) string {
-	spkiHash := sha256.Sum256(c.RawSubjectPublicKeyInfo)
-	return fmt.Sprintf("%s %s %s", CertificateQuotaUserPrefix, strings.ReplaceAll(c.Subject.String(), "/", "%2F"), hex.EncodeToString(spkiHash[0:5]))
-}
+func QuotaUserForCert(c *x509.Certificate) string { _ = "STUB: not implemented"; return "" }

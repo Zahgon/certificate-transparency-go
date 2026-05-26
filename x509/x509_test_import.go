@@ -14,7 +14,6 @@ import (
 	"crypto/rand"
 	"encoding/pem"
 	"math/big"
-	"strings"
 	"time"
 
 	"github.com/google/certificate-transparency-go/x509"
@@ -55,4 +54,4 @@ tAboUGBxTDq3ZroNism3DaMIbKPyYrAqhKov1h5V
 -----END RSA TESTING KEY-----
 `)
 
-func testingKey(s string) string { return strings.ReplaceAll(s, "TESTING KEY", "PRIVATE KEY") }
+func testingKey(s string) string { _ = "STUB: not implemented"; return "" }

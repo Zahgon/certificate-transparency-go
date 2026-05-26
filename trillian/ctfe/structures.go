@@ -20,8 +20,6 @@ package ctfe
 import (
 	"crypto"
 	"crypto/sha256"
-
-	"github.com/google/certificate-transparency-go/x509"
 )
 
 const millisPerNano int64 = 1000 * 1000
@@ -29,9 +27,6 @@ const millisPerNano int64 = 1000 * 1000
 // GetCTLogID takes the key manager for a log and returns the LogID. (see RFC 6962 S3.2)
 // In CT V1 the log id is a hash of the public key.
 func GetCTLogID(pk crypto.PublicKey) ([sha256.Size]byte, error) {
-	pubBytes, err := x509.MarshalPKIXPublicKey(pk)
-	if err != nil {
-		return [sha256.Size]byte{}, err
-	}
-	return sha256.Sum256(pubBytes), nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }

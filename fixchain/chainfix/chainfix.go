@@ -17,10 +17,6 @@ package main
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/json"
-	"io"
 	"log"
 	"net/http"
 	"os"
@@ -29,80 +25,23 @@ import (
 	"github.com/google/certificate-transparency-go/client"
 	"github.com/google/certificate-transparency-go/fixchain"
 	"github.com/google/certificate-transparency-go/jsonclient"
-	"github.com/google/certificate-transparency-go/x509"
 	"golang.org/x/time/rate"
 )
 
 // Assumes chains to be stores in a file in JSON encoded with the certificates
 // in DER format.
-func processChains(file string, fl *fixchain.FixAndLog) {
-	f, err := os.Open(file)
-	if err != nil {
-		log.Fatalf("Can't open %q: %s", file, err)
-	}
-	defer func() {
-		if err := f.Close(); err != nil {
-			log.Fatalf("Can't close file: %v", err)
-		}
-	}()
-
-	type Chain struct {
-		Chain [][]byte
-	}
-
-	dec := json.NewDecoder(f)
-	for {
-		var m Chain
-		if err := dec.Decode(&m); err == io.EOF {
-			break
-		} else if err != nil {
-			log.Fatal(err)
-		}
-		var chain []*x509.Certificate
-		for _, derBytes := range m.Chain {
-			cert, err := x509.ParseCertificate(derBytes)
-			if x509.IsFatal(err) {
-				log.Fatalf("can't parse certificate: %s %#v", err, derBytes)
-			}
-
-			chain = append(chain, cert)
-		}
-		fl.QueueAllCertsInChain(chain)
-	}
-}
+func processChains(file string, fl *fixchain.FixAndLog) { _ = "STUB: not implemented"; return }
 
 // A simple function to save the FixErrors that are spat out by the FixAndLog to
 // a directory.  contentStore() is the function to alter to store the errors
 // wherever/however they need to be stored.  Both logStringErrors() and
 // logJSONErrors() use this function as a way of storing the resulting
 // FixErrors.
-func contentStore(baseDir string, subDir string, content []byte) {
-	r := sha256.Sum256(content)
-	h := base64.URLEncoding.EncodeToString(r[:])
-	d := baseDir + "/" + subDir
-	if err := os.MkdirAll(d, 0777); err != nil {
-		log.Fatalf("Can't create directories %q: %v", d, err)
-	}
-	fn := d + "/" + h
-	f, err := os.Create(fn)
-	if err != nil {
-		log.Fatalf("Can't create %q: %s", fn, err)
-	}
-	defer func() {
-		if err := f.Close(); err != nil {
-			log.Fatalf("Can't close file: %v", err)
-		}
-	}()
-	if _, err := f.Write(content); err != nil {
-		log.Fatalf("Can't write to %q: %v", fn, err)
-	}
-}
+func contentStore(baseDir string, subDir string, content []byte) { _ = "STUB: not implemented"; return }
 
 func logStringErrors(wg *sync.WaitGroup, errors chan *fixchain.FixError, baseDir string) {
-	defer wg.Done()
-	for err := range errors {
-		contentStore(baseDir, err.TypeString(), []byte(err.String()))
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func main() {

@@ -42,14 +42,8 @@ var (
 )
 
 func parsePolicyType() submission.CTPolicyType {
-	switch *policyType {
-	case "chrome":
-		return submission.ChromeCTPolicy
-	case "apple":
-		return submission.AppleCTPolicy
-	}
-	klog.Fatalf("flag policyType does not support value %q", *policyType)
-	return submission.ChromeCTPolicy
+	_ = "STUB: not implemented"
+	return *new(submission.CTPolicyType)
 }
 
 func main() {

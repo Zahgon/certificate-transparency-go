@@ -21,14 +21,13 @@
 package configpb
 
 import (
+	sync "sync"
+
 	keyspb "github.com/google/trillian/crypto/keyspb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	anypb "google.golang.org/protobuf/types/known/anypb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
 )
 
 const (
@@ -62,30 +61,34 @@ var (
 )
 
 func (x LogConfig_IssuanceChainStorageBackend) Enum() *LogConfig_IssuanceChainStorageBackend {
-	p := new(LogConfig_IssuanceChainStorageBackend)
-	*p = x
-	return p
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (x LogConfig_IssuanceChainStorageBackend) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+	_ = "STUB: not implemented"
+	return ""
 }
 
 func (LogConfig_IssuanceChainStorageBackend) Descriptor() protoreflect.EnumDescriptor {
-	return file_trillian_ctfe_configpb_config_proto_enumTypes[0].Descriptor()
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumDescriptor)
 }
 
 func (LogConfig_IssuanceChainStorageBackend) Type() protoreflect.EnumType {
-	return &file_trillian_ctfe_configpb_config_proto_enumTypes[0]
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumType)
 }
 
 func (x LogConfig_IssuanceChainStorageBackend) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumNumber)
 }
 
 // Deprecated: Use LogConfig_IssuanceChainStorageBackend.Descriptor instead.
 func (LogConfig_IssuanceChainStorageBackend) EnumDescriptor() ([]byte, []int) {
-	return file_trillian_ctfe_configpb_config_proto_rawDescGZIP(), []int{3, 0}
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 type LogBackend struct {
@@ -100,49 +103,23 @@ type LogBackend struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *LogBackend) Reset() {
-	*x = LogBackend{}
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *LogBackend) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *LogBackend) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *LogBackend) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*LogBackend) ProtoMessage() {}
+func (*LogBackend) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *LogBackend) ProtoReflect() protoreflect.Message {
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use LogBackend.ProtoReflect.Descriptor instead.
-func (*LogBackend) Descriptor() ([]byte, []int) {
-	return file_trillian_ctfe_configpb_config_proto_rawDescGZIP(), []int{0}
-}
+func (*LogBackend) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *LogBackend) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
+func (x *LogBackend) GetName() string { _ = "STUB: not implemented"; return "" }
 
-func (x *LogBackend) GetBackendSpec() string {
-	if x != nil {
-		return x.BackendSpec
-	}
-	return ""
-}
+func (x *LogBackend) GetBackendSpec() string { _ = "STUB: not implemented"; return "" }
 
 // LogBackendSet supports a configuration where a single set of frontends handle
 // requests for multiple backends. For example this could be used to run different
@@ -154,42 +131,21 @@ type LogBackendSet struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *LogBackendSet) Reset() {
-	*x = LogBackendSet{}
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *LogBackendSet) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *LogBackendSet) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *LogBackendSet) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*LogBackendSet) ProtoMessage() {}
+func (*LogBackendSet) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *LogBackendSet) ProtoReflect() protoreflect.Message {
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use LogBackendSet.ProtoReflect.Descriptor instead.
-func (*LogBackendSet) Descriptor() ([]byte, []int) {
-	return file_trillian_ctfe_configpb_config_proto_rawDescGZIP(), []int{1}
-}
+func (*LogBackendSet) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *LogBackendSet) GetBackend() []*LogBackend {
-	if x != nil {
-		return x.Backend
-	}
-	return nil
-}
+func (x *LogBackendSet) GetBackend() []*LogBackend { _ = "STUB: not implemented"; return nil }
 
 // LogConfigSet is a set of LogConfig messages.
 type LogConfigSet struct {
@@ -199,42 +155,21 @@ type LogConfigSet struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *LogConfigSet) Reset() {
-	*x = LogConfigSet{}
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *LogConfigSet) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *LogConfigSet) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *LogConfigSet) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*LogConfigSet) ProtoMessage() {}
+func (*LogConfigSet) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *LogConfigSet) ProtoReflect() protoreflect.Message {
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use LogConfigSet.ProtoReflect.Descriptor instead.
-func (*LogConfigSet) Descriptor() ([]byte, []int) {
-	return file_trillian_ctfe_configpb_config_proto_rawDescGZIP(), []int{2}
-}
+func (*LogConfigSet) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *LogConfigSet) GetConfig() []*LogConfig {
-	if x != nil {
-		return x.Config
-	}
-	return nil
-}
+func (x *LogConfigSet) GetConfig() []*LogConfig { _ = "STUB: not implemented"; return nil }
 
 // LogConfig describes the configuration options for a log instance.
 //
@@ -344,189 +279,72 @@ type LogConfig struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *LogConfig) Reset() {
-	*x = LogConfig{}
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *LogConfig) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *LogConfig) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *LogConfig) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*LogConfig) ProtoMessage() {}
+func (*LogConfig) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *LogConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use LogConfig.ProtoReflect.Descriptor instead.
-func (*LogConfig) Descriptor() ([]byte, []int) {
-	return file_trillian_ctfe_configpb_config_proto_rawDescGZIP(), []int{3}
-}
+func (*LogConfig) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *LogConfig) GetLogId() int64 {
-	if x != nil {
-		return x.LogId
-	}
-	return 0
-}
+func (x *LogConfig) GetLogId() int64 { _ = "STUB: not implemented"; return 0 }
 
-func (x *LogConfig) GetPrefix() string {
-	if x != nil {
-		return x.Prefix
-	}
-	return ""
-}
+func (x *LogConfig) GetPrefix() string { _ = "STUB: not implemented"; return "" }
 
-func (x *LogConfig) GetOverrideHandlerPrefix() string {
-	if x != nil {
-		return x.OverrideHandlerPrefix
-	}
-	return ""
-}
+func (x *LogConfig) GetOverrideHandlerPrefix() string { _ = "STUB: not implemented"; return "" }
 
-func (x *LogConfig) GetRootsPemFile() []string {
-	if x != nil {
-		return x.RootsPemFile
-	}
-	return nil
-}
+func (x *LogConfig) GetRootsPemFile() []string { _ = "STUB: not implemented"; return nil }
 
-func (x *LogConfig) GetPrivateKey() *anypb.Any {
-	if x != nil {
-		return x.PrivateKey
-	}
-	return nil
-}
+func (x *LogConfig) GetPrivateKey() *anypb.Any { _ = "STUB: not implemented"; return nil }
 
-func (x *LogConfig) GetPublicKey() *keyspb.PublicKey {
-	if x != nil {
-		return x.PublicKey
-	}
-	return nil
-}
+func (x *LogConfig) GetPublicKey() *keyspb.PublicKey { _ = "STUB: not implemented"; return nil }
 
-func (x *LogConfig) GetRejectExpired() bool {
-	if x != nil {
-		return x.RejectExpired
-	}
-	return false
-}
+func (x *LogConfig) GetRejectExpired() bool { _ = "STUB: not implemented"; return false }
 
-func (x *LogConfig) GetRejectUnexpired() bool {
-	if x != nil {
-		return x.RejectUnexpired
-	}
-	return false
-}
+func (x *LogConfig) GetRejectUnexpired() bool { _ = "STUB: not implemented"; return false }
 
-func (x *LogConfig) GetExtKeyUsages() []string {
-	if x != nil {
-		return x.ExtKeyUsages
-	}
-	return nil
-}
+func (x *LogConfig) GetExtKeyUsages() []string { _ = "STUB: not implemented"; return nil }
 
 func (x *LogConfig) GetNotAfterStart() *timestamppb.Timestamp {
-	if x != nil {
-		return x.NotAfterStart
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
 func (x *LogConfig) GetNotAfterLimit() *timestamppb.Timestamp {
-	if x != nil {
-		return x.NotAfterLimit
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
-func (x *LogConfig) GetAcceptOnlyCa() bool {
-	if x != nil {
-		return x.AcceptOnlyCa
-	}
-	return false
-}
+func (x *LogConfig) GetAcceptOnlyCa() bool { _ = "STUB: not implemented"; return false }
 
-func (x *LogConfig) GetLogBackendName() string {
-	if x != nil {
-		return x.LogBackendName
-	}
-	return ""
-}
+func (x *LogConfig) GetLogBackendName() string { _ = "STUB: not implemented"; return "" }
 
-func (x *LogConfig) GetIsMirror() bool {
-	if x != nil {
-		return x.IsMirror
-	}
-	return false
-}
+func (x *LogConfig) GetIsMirror() bool { _ = "STUB: not implemented"; return false }
 
-func (x *LogConfig) GetIsReadonly() bool {
-	if x != nil {
-		return x.IsReadonly
-	}
-	return false
-}
+func (x *LogConfig) GetIsReadonly() bool { _ = "STUB: not implemented"; return false }
 
-func (x *LogConfig) GetMaxMergeDelaySec() int32 {
-	if x != nil {
-		return x.MaxMergeDelaySec
-	}
-	return 0
-}
+func (x *LogConfig) GetMaxMergeDelaySec() int32 { _ = "STUB: not implemented"; return 0 }
 
-func (x *LogConfig) GetExpectedMergeDelaySec() int32 {
-	if x != nil {
-		return x.ExpectedMergeDelaySec
-	}
-	return 0
-}
+func (x *LogConfig) GetExpectedMergeDelaySec() int32 { _ = "STUB: not implemented"; return 0 }
 
-func (x *LogConfig) GetFrozenSth() *SignedTreeHead {
-	if x != nil {
-		return x.FrozenSth
-	}
-	return nil
-}
+func (x *LogConfig) GetFrozenSth() *SignedTreeHead { _ = "STUB: not implemented"; return nil }
 
-func (x *LogConfig) GetRejectExtensions() []string {
-	if x != nil {
-		return x.RejectExtensions
-	}
-	return nil
-}
+func (x *LogConfig) GetRejectExtensions() []string { _ = "STUB: not implemented"; return nil }
 
-func (x *LogConfig) GetCtfeStorageConnectionString() string {
-	if x != nil {
-		return x.CtfeStorageConnectionString
-	}
-	return ""
-}
+func (x *LogConfig) GetCtfeStorageConnectionString() string { _ = "STUB: not implemented"; return "" }
 
 func (x *LogConfig) GetExtraDataIssuanceChainStorageBackend() LogConfig_IssuanceChainStorageBackend {
-	if x != nil {
-		return x.ExtraDataIssuanceChainStorageBackend
-	}
-	return LogConfig_ISSUANCE_CHAIN_STORAGE_BACKEND_TRILLIAN_GRPC
+	_ = "STUB: not implemented"
+	return *new(LogConfig_IssuanceChainStorageBackend)
 }
 
-func (x *LogConfig) GetLogv3Url() string {
-	if x != nil {
-		return x.Logv3Url
-	}
-	return ""
-}
+func (x *LogConfig) GetLogv3Url() string { _ = "STUB: not implemented"; return "" }
 
 // LogMultiConfig wraps up a LogBackendSet and corresponding LogConfigSet so
 // that they can easily be parsed as a single proto.
@@ -542,49 +360,23 @@ type LogMultiConfig struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *LogMultiConfig) Reset() {
-	*x = LogMultiConfig{}
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *LogMultiConfig) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *LogMultiConfig) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *LogMultiConfig) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*LogMultiConfig) ProtoMessage() {}
+func (*LogMultiConfig) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *LogMultiConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use LogMultiConfig.ProtoReflect.Descriptor instead.
-func (*LogMultiConfig) Descriptor() ([]byte, []int) {
-	return file_trillian_ctfe_configpb_config_proto_rawDescGZIP(), []int{4}
-}
+func (*LogMultiConfig) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *LogMultiConfig) GetBackends() *LogBackendSet {
-	if x != nil {
-		return x.Backends
-	}
-	return nil
-}
+func (x *LogMultiConfig) GetBackends() *LogBackendSet { _ = "STUB: not implemented"; return nil }
 
-func (x *LogMultiConfig) GetLogConfigs() *LogConfigSet {
-	if x != nil {
-		return x.LogConfigs
-	}
-	return nil
-}
+func (x *LogMultiConfig) GetLogConfigs() *LogConfigSet { _ = "STUB: not implemented"; return nil }
 
 // SignedTreeHead represents the structure returned by the get-sth CT method.
 // See RFC6962 sections 3.5 and 4.3 for reference.
@@ -599,63 +391,27 @@ type SignedTreeHead struct {
 	sizeCache         protoimpl.SizeCache
 }
 
-func (x *SignedTreeHead) Reset() {
-	*x = SignedTreeHead{}
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *SignedTreeHead) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *SignedTreeHead) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *SignedTreeHead) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*SignedTreeHead) ProtoMessage() {}
+func (*SignedTreeHead) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *SignedTreeHead) ProtoReflect() protoreflect.Message {
-	mi := &file_trillian_ctfe_configpb_config_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use SignedTreeHead.ProtoReflect.Descriptor instead.
-func (*SignedTreeHead) Descriptor() ([]byte, []int) {
-	return file_trillian_ctfe_configpb_config_proto_rawDescGZIP(), []int{5}
-}
+func (*SignedTreeHead) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *SignedTreeHead) GetTreeSize() int64 {
-	if x != nil {
-		return x.TreeSize
-	}
-	return 0
-}
+func (x *SignedTreeHead) GetTreeSize() int64 { _ = "STUB: not implemented"; return 0 }
 
-func (x *SignedTreeHead) GetTimestamp() int64 {
-	if x != nil {
-		return x.Timestamp
-	}
-	return 0
-}
+func (x *SignedTreeHead) GetTimestamp() int64 { _ = "STUB: not implemented"; return 0 }
 
-func (x *SignedTreeHead) GetSha256RootHash() []byte {
-	if x != nil {
-		return x.Sha256RootHash
-	}
-	return nil
-}
+func (x *SignedTreeHead) GetSha256RootHash() []byte { _ = "STUB: not implemented"; return nil }
 
-func (x *SignedTreeHead) GetTreeHeadSignature() []byte {
-	if x != nil {
-		return x.TreeHeadSignature
-	}
-	return nil
-}
+func (x *SignedTreeHead) GetTreeHeadSignature() []byte { _ = "STUB: not implemented"; return nil }
 
 var File_trillian_ctfe_configpb_config_proto protoreflect.FileDescriptor
 
@@ -717,10 +473,8 @@ var (
 )
 
 func file_trillian_ctfe_configpb_config_proto_rawDescGZIP() []byte {
-	file_trillian_ctfe_configpb_config_proto_rawDescOnce.Do(func() {
-		file_trillian_ctfe_configpb_config_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_trillian_ctfe_configpb_config_proto_rawDesc), len(file_trillian_ctfe_configpb_config_proto_rawDesc)))
-	})
-	return file_trillian_ctfe_configpb_config_proto_rawDescData
+	_ = "STUB: not implemented"
+	return nil
 }
 
 var file_trillian_ctfe_configpb_config_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
@@ -755,27 +509,5 @@ var file_trillian_ctfe_configpb_config_proto_depIdxs = []int32{
 	0,  // [0:10] is the sub-list for field type_name
 }
 
-func init() { file_trillian_ctfe_configpb_config_proto_init() }
-func file_trillian_ctfe_configpb_config_proto_init() {
-	if File_trillian_ctfe_configpb_config_proto != nil {
-		return
-	}
-	type x struct{}
-	out := protoimpl.TypeBuilder{
-		File: protoimpl.DescBuilder{
-			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_trillian_ctfe_configpb_config_proto_rawDesc), len(file_trillian_ctfe_configpb_config_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   6,
-			NumExtensions: 0,
-			NumServices:   0,
-		},
-		GoTypes:           file_trillian_ctfe_configpb_config_proto_goTypes,
-		DependencyIndexes: file_trillian_ctfe_configpb_config_proto_depIdxs,
-		EnumInfos:         file_trillian_ctfe_configpb_config_proto_enumTypes,
-		MessageInfos:      file_trillian_ctfe_configpb_config_proto_msgTypes,
-	}.Build()
-	File_trillian_ctfe_configpb_config_proto = out.File
-	file_trillian_ctfe_configpb_config_proto_goTypes = nil
-	file_trillian_ctfe_configpb_config_proto_depIdxs = nil
-}
+func init()                                          { file_trillian_ctfe_configpb_config_proto_init() }
+func file_trillian_ctfe_configpb_config_proto_init() { _ = "STUB: not implemented"; return }

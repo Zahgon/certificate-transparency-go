@@ -29,21 +29,19 @@ type SystemTimeSource struct{}
 
 // Now returns the true current local time.
 func (s SystemTimeSource) Now() time.Time {
-	return time.Now()
+	_ = "STUB: not implemented"
+
+	// FixedTimeSource provides a fixed time for use in tests.
+	// It should not be used in production code.
+	return *new(time.Time)
 }
 
-// FixedTimeSource provides a fixed time for use in tests.
-// It should not be used in production code.
 type FixedTimeSource struct {
 	fakeTime time.Time
 }
 
 // NewFixedTimeSource creates a FixedTimeSource instance
-func NewFixedTimeSource(t time.Time) *FixedTimeSource {
-	return &FixedTimeSource{fakeTime: t}
-}
+func NewFixedTimeSource(t time.Time) *FixedTimeSource { _ = "STUB: not implemented"; return nil }
 
 // Now returns the time value this instance contains
-func (f *FixedTimeSource) Now() time.Time {
-	return f.fakeTime
-}
+func (f *FixedTimeSource) Now() time.Time { _ = "STUB: not implemented"; return *new(time.Time) }

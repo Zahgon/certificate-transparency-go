@@ -21,13 +21,12 @@
 package configpb
 
 import (
+	sync "sync"
+
 	configpb "github.com/google/certificate-transparency-go/trillian/ctfe/configpb"
 	keyspb "github.com/google/trillian/crypto/keyspb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	reflect "reflect"
-	sync "sync"
-	unsafe "unsafe"
 )
 
 const (
@@ -73,31 +72,29 @@ var (
 	}
 )
 
-func (x IdentityFunction) Enum() *IdentityFunction {
-	p := new(IdentityFunction)
-	*p = x
-	return p
-}
+func (x IdentityFunction) Enum() *IdentityFunction { _ = "STUB: not implemented"; return nil }
 
-func (x IdentityFunction) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
+func (x IdentityFunction) String() string { _ = "STUB: not implemented"; return "" }
 
 func (IdentityFunction) Descriptor() protoreflect.EnumDescriptor {
-	return file_trillian_migrillian_configpb_config_proto_enumTypes[0].Descriptor()
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumDescriptor)
 }
 
 func (IdentityFunction) Type() protoreflect.EnumType {
-	return &file_trillian_migrillian_configpb_config_proto_enumTypes[0]
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumType)
 }
 
 func (x IdentityFunction) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumNumber)
 }
 
 // Deprecated: Use IdentityFunction.Descriptor instead.
 func (IdentityFunction) EnumDescriptor() ([]byte, []int) {
-	return file_trillian_migrillian_configpb_config_proto_rawDescGZIP(), []int{0}
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // MigrationConfig describes the configuration options for a single CT log
@@ -151,127 +148,49 @@ type MigrationConfig struct {
 	sizeCache          protoimpl.SizeCache
 }
 
-func (x *MigrationConfig) Reset() {
-	*x = MigrationConfig{}
-	mi := &file_trillian_migrillian_configpb_config_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *MigrationConfig) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *MigrationConfig) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *MigrationConfig) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*MigrationConfig) ProtoMessage() {}
+func (*MigrationConfig) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *MigrationConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_trillian_migrillian_configpb_config_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use MigrationConfig.ProtoReflect.Descriptor instead.
-func (*MigrationConfig) Descriptor() ([]byte, []int) {
-	return file_trillian_migrillian_configpb_config_proto_rawDescGZIP(), []int{0}
-}
+func (*MigrationConfig) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *MigrationConfig) GetSourceUri() string {
-	if x != nil {
-		return x.SourceUri
-	}
-	return ""
-}
+func (x *MigrationConfig) GetSourceUri() string { _ = "STUB: not implemented"; return "" }
 
-func (x *MigrationConfig) GetPublicKey() *keyspb.PublicKey {
-	if x != nil {
-		return x.PublicKey
-	}
-	return nil
-}
+func (x *MigrationConfig) GetPublicKey() *keyspb.PublicKey { _ = "STUB: not implemented"; return nil }
 
 // Deprecated: Marked as deprecated in trillian/migrillian/configpb/config.proto.
-func (x *MigrationConfig) GetLogBackendName() string {
-	if x != nil {
-		return x.LogBackendName
-	}
-	return ""
-}
+func (x *MigrationConfig) GetLogBackendName() string { _ = "STUB: not implemented"; return "" }
 
-func (x *MigrationConfig) GetLogId() int64 {
-	if x != nil {
-		return x.LogId
-	}
-	return 0
-}
+func (x *MigrationConfig) GetLogId() int64 { _ = "STUB: not implemented"; return 0 }
 
-func (x *MigrationConfig) GetBatchSize() int32 {
-	if x != nil {
-		return x.BatchSize
-	}
-	return 0
-}
+func (x *MigrationConfig) GetBatchSize() int32 { _ = "STUB: not implemented"; return 0 }
 
-func (x *MigrationConfig) GetIsContinuous() bool {
-	if x != nil {
-		return x.IsContinuous
-	}
-	return false
-}
+func (x *MigrationConfig) GetIsContinuous() bool { _ = "STUB: not implemented"; return false }
 
-func (x *MigrationConfig) GetStartIndex() int64 {
-	if x != nil {
-		return x.StartIndex
-	}
-	return 0
-}
+func (x *MigrationConfig) GetStartIndex() int64 { _ = "STUB: not implemented"; return 0 }
 
-func (x *MigrationConfig) GetEndIndex() int64 {
-	if x != nil {
-		return x.EndIndex
-	}
-	return 0
-}
+func (x *MigrationConfig) GetEndIndex() int64 { _ = "STUB: not implemented"; return 0 }
 
-func (x *MigrationConfig) GetNumFetchers() int32 {
-	if x != nil {
-		return x.NumFetchers
-	}
-	return 0
-}
+func (x *MigrationConfig) GetNumFetchers() int32 { _ = "STUB: not implemented"; return 0 }
 
-func (x *MigrationConfig) GetNumSubmitters() int32 {
-	if x != nil {
-		return x.NumSubmitters
-	}
-	return 0
-}
+func (x *MigrationConfig) GetNumSubmitters() int32 { _ = "STUB: not implemented"; return 0 }
 
-func (x *MigrationConfig) GetChannelSize() int32 {
-	if x != nil {
-		return x.ChannelSize
-	}
-	return 0
-}
+func (x *MigrationConfig) GetChannelSize() int32 { _ = "STUB: not implemented"; return 0 }
 
 func (x *MigrationConfig) GetIdentityFunction() IdentityFunction {
-	if x != nil {
-		return x.IdentityFunction
-	}
-	return IdentityFunction_UNKNOWN_IDENTITY_FUNCTION
+	_ = "STUB: not implemented"
+	return *new(IdentityFunction)
 }
 
-func (x *MigrationConfig) GetNoConsistencyCheck() bool {
-	if x != nil {
-		return x.NoConsistencyCheck
-	}
-	return false
-}
+func (x *MigrationConfig) GetNoConsistencyCheck() bool { _ = "STUB: not implemented"; return false }
 
 // MigrationConfigSet is a set of MigrationConfig messages.
 type MigrationConfigSet struct {
@@ -281,42 +200,21 @@ type MigrationConfigSet struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *MigrationConfigSet) Reset() {
-	*x = MigrationConfigSet{}
-	mi := &file_trillian_migrillian_configpb_config_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *MigrationConfigSet) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *MigrationConfigSet) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *MigrationConfigSet) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*MigrationConfigSet) ProtoMessage() {}
+func (*MigrationConfigSet) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *MigrationConfigSet) ProtoReflect() protoreflect.Message {
-	mi := &file_trillian_migrillian_configpb_config_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use MigrationConfigSet.ProtoReflect.Descriptor instead.
-func (*MigrationConfigSet) Descriptor() ([]byte, []int) {
-	return file_trillian_migrillian_configpb_config_proto_rawDescGZIP(), []int{1}
-}
+func (*MigrationConfigSet) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *MigrationConfigSet) GetConfig() []*MigrationConfig {
-	if x != nil {
-		return x.Config
-	}
-	return nil
-}
+func (x *MigrationConfigSet) GetConfig() []*MigrationConfig { _ = "STUB: not implemented"; return nil }
 
 // MigrillianConfig holds configuration for multiple migration / mirroring jobs.
 type MigrillianConfig struct {
@@ -335,48 +233,28 @@ type MigrillianConfig struct {
 	sizeCache        protoimpl.SizeCache
 }
 
-func (x *MigrillianConfig) Reset() {
-	*x = MigrillianConfig{}
-	mi := &file_trillian_migrillian_configpb_config_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *MigrillianConfig) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *MigrillianConfig) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *MigrillianConfig) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*MigrillianConfig) ProtoMessage() {}
+func (*MigrillianConfig) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *MigrillianConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_trillian_migrillian_configpb_config_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use MigrillianConfig.ProtoReflect.Descriptor instead.
-func (*MigrillianConfig) Descriptor() ([]byte, []int) {
-	return file_trillian_migrillian_configpb_config_proto_rawDescGZIP(), []int{2}
-}
+func (*MigrillianConfig) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
 // Deprecated: Marked as deprecated in trillian/migrillian/configpb/config.proto.
 func (x *MigrillianConfig) GetBackends() *configpb.LogBackendSet {
-	if x != nil {
-		return x.Backends
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
 func (x *MigrillianConfig) GetMigrationConfigs() *MigrationConfigSet {
-	if x != nil {
-		return x.MigrationConfigs
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
@@ -420,10 +298,8 @@ var (
 )
 
 func file_trillian_migrillian_configpb_config_proto_rawDescGZIP() []byte {
-	file_trillian_migrillian_configpb_config_proto_rawDescOnce.Do(func() {
-		file_trillian_migrillian_configpb_config_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_trillian_migrillian_configpb_config_proto_rawDesc), len(file_trillian_migrillian_configpb_config_proto_rawDesc)))
-	})
-	return file_trillian_migrillian_configpb_config_proto_rawDescData
+	_ = "STUB: not implemented"
+	return nil
 }
 
 var file_trillian_migrillian_configpb_config_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
@@ -449,27 +325,5 @@ var file_trillian_migrillian_configpb_config_proto_depIdxs = []int32{
 	0, // [0:5] is the sub-list for field type_name
 }
 
-func init() { file_trillian_migrillian_configpb_config_proto_init() }
-func file_trillian_migrillian_configpb_config_proto_init() {
-	if File_trillian_migrillian_configpb_config_proto != nil {
-		return
-	}
-	type x struct{}
-	out := protoimpl.TypeBuilder{
-		File: protoimpl.DescBuilder{
-			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_trillian_migrillian_configpb_config_proto_rawDesc), len(file_trillian_migrillian_configpb_config_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   3,
-			NumExtensions: 0,
-			NumServices:   0,
-		},
-		GoTypes:           file_trillian_migrillian_configpb_config_proto_goTypes,
-		DependencyIndexes: file_trillian_migrillian_configpb_config_proto_depIdxs,
-		EnumInfos:         file_trillian_migrillian_configpb_config_proto_enumTypes,
-		MessageInfos:      file_trillian_migrillian_configpb_config_proto_msgTypes,
-	}.Build()
-	File_trillian_migrillian_configpb_config_proto = out.File
-	file_trillian_migrillian_configpb_config_proto_goTypes = nil
-	file_trillian_migrillian_configpb_config_proto_depIdxs = nil
-}
+func init()                                                { file_trillian_migrillian_configpb_config_proto_init() }
+func file_trillian_migrillian_configpb_config_proto_init() { _ = "STUB: not implemented"; return }

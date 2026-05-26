@@ -26,26 +26,9 @@ type AppleCTPolicy struct{}
 // https://support.apple.com/en-us/HT205280. Returns an error if it's not
 // possible to satisfy the policy with the provided loglist.
 func (appleP AppleCTPolicy) LogsByGroup(cert *x509.Certificate, approved *loglist3.LogList) (LogPolicyData, error) {
-	var incCount int
-	switch m := lifetimeInMonths(cert); {
-	case m < 15:
-		incCount = 2
-	case m <= 27:
-		incCount = 3
-	case m <= 39:
-		incCount = 4
-	default:
-		incCount = 5
-	}
-	baseGroup, err := BaseGroupFor(approved, incCount)
-	if err != nil {
-		return nil, err
-	}
-	groups := LogPolicyData{baseGroup.Name: baseGroup}
-	return groups, nil
+	_ = "STUB: not implemented"
+	return *new(LogPolicyData), nil
 }
 
 // Name returns label for the submission policy.
-func (appleP AppleCTPolicy) Name() string {
-	return "Apple"
-}
+func (appleP AppleCTPolicy) Name() string { _ = "STUB: not implemented"; return "" }

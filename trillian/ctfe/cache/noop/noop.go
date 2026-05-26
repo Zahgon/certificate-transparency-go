@@ -21,9 +21,11 @@ import "context"
 type IssuanceChainCache struct{}
 
 func (c *IssuanceChainCache) Get(_ context.Context, key []byte) ([]byte, error) {
+	_ = "STUB: not implemented"
 	return nil, nil
 }
 
 func (c *IssuanceChainCache) Set(_ context.Context, key []byte, chain []byte) error {
+	_ = "STUB: not implemented"
 	return nil
 }
